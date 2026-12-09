@@ -16,7 +16,12 @@ export const site = {
     url: import.meta.env?.PUBLIC_SUPABASE_URL || '',
     anonKey: import.meta.env?.PUBLIC_SUPABASE_ANON_KEY || '',
   },
-  legal: { operator: 'Wyllex', updated: '29 September 2026', jurisdiction: 'England and Wales' },
+  legal: {
+    operator: 'Wyllex',
+    updated: '29 September 2026',
+    privacyUpdated: '9 December 2026',
+    jurisdiction: 'England and Wales',
+  },
 } as const;
 export const primaryCta = {
   href: site.appStoreUrl || '/#waitlist',

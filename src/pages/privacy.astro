@@ -5,19 +5,91 @@ import { site } from '../config/site';
 
 <Layout
   title="Privacy — Wyllex"
-  description="How Wyllex handles your early access details and optional website analytics."
+  description="How Wyllex handles your information in the app, on this website and on the waitlist, including how AI providers process your study material."
 >
   <section class="legal-main" data-theme="light">
     <article class="legal-content">
       <div class="eyebrow">THE SMALL PRINT, IN PLAIN ENGLISH.</div>
       <h1>Your privacy.</h1>
-      <p class="legal-date">Last updated {site.legal.updated}</p>
+      <p class="legal-date">Last updated {site.legal.privacyUpdated}</p>
       <p class="legal-intro">
-        Wyllex is an upcoming learning app for Law students. This notice explains how{' '}
-        {site.legal.operator} handles personal information on this website and our early access
+        Wyllex is a learning app for Law students. This notice explains how {site.legal.operator}{' '}
+        handles personal information in the Wyllex app, on this website and on our early access
         waitlist.
       </p>
-      <h2>What we collect</h2>
+      <h2>In the app: what we collect</h2>
+      <p>
+        If you create an account, we store your email address, or the private relay address Apple
+        gives us when you use Sign in with Apple. You can also try the app without an account. We
+        store the profile you set up: an optional name, your jurisdiction, university, programme,
+        year and preferences.
+      </p>
+      <p>
+        We store what you add and do in the app: your modules, topics, notes and exam dates; the
+        documents you upload; the lessons, flashcards, quizzes, notes and podcasts made for you; and
+        your learning activity, such as lessons watched, flashcard reviews, quiz answers and study
+        sessions. If you subscribe, we store your subscription status. We also store your device’s
+        notification token so we can send you notifications.
+      </p>
+      <h2>In the app: how AI makes your content</h2>
+      <p>
+        Wyllex makes lessons and study materials with AI. Videos are narrated and rendered on
+        computers we operate. The writing and planning are done by AI models from OpenAI and, when
+        OpenAI is unavailable, from Google’s Gemini API. For each request, we send them the material
+        it is built from: public sources such as Wikipedia and, when you choose them, your uploaded
+        documents, your notes, topics you added and instructions you type. Frames of a finished video
+        may also be sent so the AI can check them against the narration.
+      </p>
+      <p>
+        These providers process this material to return the result to us. OpenAI does not use data
+        sent through its API to train its models, and keeps it for up to 30 days to monitor for
+        abuse. We use Google’s paid Gemini API, where prompts and responses are not used to improve
+        Google’s products. We do not use your documents to train AI models, and we never share your
+        documents, or content made from them, with other students.
+      </p>
+      <p>
+        Lessons made only from public sources can be shown to other students who study the same
+        topic. They contain no personal information about you.
+      </p>
+      <h2>In the app: why we use it</h2>
+      <p>
+        We use your information to provide the app you asked for: your account, your study
+        workspace, the content you request, your progress and review schedule, and your
+        subscription. This is necessary to perform our agreement with you. Analytics in the app is
+        off unless you turn it on, and you can turn it off again at any time.
+      </p>
+      <h2>In the app: who helps us</h2>
+      <p>
+        Supabase hosts your account, data and files in the European Union (Ireland). OpenAI and
+        Google provide the AI models described above. Apple handles App Store purchases and Sign in
+        with Apple. RevenueCat manages subscriptions; it receives an app user ID and your purchase
+        receipts, not your name or email. Sentry receives crash reports with user details,
+        screenshots and request data removed. If you allow analytics, PostHog receives a limited set
+        of app events, never your documents, notes, answers or email.
+      </p>
+      <p>
+        OpenAI is based in the United States, and our providers may process information outside
+        your country. Where required, we use provider agreements and appropriate transfer
+        safeguards.
+      </p>
+      <h2>In the app: how long we keep it</h2>
+      <p>
+        Your account, profile, study data and uploaded documents stay until you delete them or your
+        account. Videos are kept for a limited time unless you asked for them or saved them: lessons
+        made ahead for your feed are removed after 48 hours if you haven’t watched them, and 7 days
+        after you last watched them. Their text and sources stay, so they can be made again. Items you asked
+        for or saved stay until you delete them.
+      </p>
+      <h2>In the app: your controls</h2>
+      <p>
+        In your profile, “Download my data” gives you a copy of everything stored about you, and
+        “Delete account” permanently removes your account, your files and your data, and unlinks you
+        at RevenueCat. Apple and RevenueCat keep their own purchase records. After a deletion we
+        keep only a record that it happened, holding a scrambled form of your account ID. To cancel an App Store subscription, use your
+        Apple account settings. Signing out removes your data and downloaded lessons from the
+        device.
+      </p>
+      <h2>Website and waitlist: what we collect</h2>
       <p>
         When you join the waitlist, we collect your email address and, if you choose to share it,
         your university. We also save the signup time, the referring website’s domain, and campaign
@@ -27,7 +99,7 @@ import { site } from '../config/site';
         Our hosting and service providers may process technical information such as IP addresses and
         request logs to deliver and protect the website.
       </p>
-      <h2>Why we use it</h2>
+      <h2>Website and waitlist: why we use it</h2>
       <p>
         We use your email to confirm your place and send updates about Wyllex early access. Your
         optional university helps us understand where interest comes from. Referral and campaign
@@ -39,7 +111,7 @@ import { site } from '../config/site';
         processing. You can withdraw consent at any time without affecting processing that happened
         before you withdrew it.
       </p>
-      <h2>Analytics and your choice</h2>
+      <h2>Website analytics and your choice</h2>
       <p>
         When enabled, we use PostHog only if you choose “Allow analytics”. We record a small set of
         actions: page views, exploring the product demo or a subject, clicking the main call to
@@ -60,7 +132,7 @@ import { site } from '../config/site';
         footer. We also respect browser Do Not Track and Global Privacy Control signals. Blocking
         storage or declining analytics does not prevent you from using the website.
       </p>
-      <h2>Who helps us run Wyllex</h2>
+      <h2>Who helps us run this website</h2>
       <p>
         Cloudflare hosts and protects the site. Supabase stores the waitlist. If confirmation emails
         are enabled, Resend delivers them. PostHog processes optional analytics. These providers
@@ -69,7 +141,7 @@ import { site } from '../config/site';
         Economic Area or United States. Where required, we use provider agreements and appropriate
         transfer safeguards.
       </p>
-      <h2>How long we keep information</h2>
+      <h2>How long we keep waitlist information</h2>
       <p>
         We keep waitlist details until you ask to leave, or for up to 12 months after the app’s
         public launch. If we discontinue the waitlist, we will delete its records within 90 days.
@@ -94,8 +166,9 @@ import { site } from '../config/site';
       </p>
       <h2>Students under 16</h2>
       <p>
-        This waitlist is intended for university students aged 16 or over. If you believe someone
-        under 16 has shared personal information with us, contact us so we can remove it.
+        Wyllex and its waitlist are intended for university students aged 16 or over. If you
+        believe someone under 16 has shared personal information with us, contact us so we can
+        remove it.
       </p>
       <h2>Changes and contact</h2>
       <p>
