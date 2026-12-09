@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "SM3MGV3PY8.com.wyllex.app"
+        ],
+        "components": [
+          {
+            "/": "/app/*",
+            "comment": "Links into the iOS app; the website's own pages are not claimed"
+          }
+        ]
+      }
+    ]
+  }
+}
