@@ -1,12 +1,19 @@
+import { resolveAppStore } from '../lib/appStore';
+
 /** Brand and public integration settings. Never add private credentials here. */
 export const site = {
   name: 'Wyllex',
   domain: 'wyllex.com',
   url: 'https://wyllex.com',
   title: 'Wyllex — Law worth scrolling',
-  description: 'Learn Law through short, focused videos built around your university subjects.',
+  description:
+    'Short, narrated Law lessons built from your own university modules, with practice that proves you know it. For iPhone and iPad.',
   contactEmail: 'hello@wyllex.com',
-  appStoreUrl: import.meta.env?.PUBLIC_APP_STORE_URL || '',
+  supportEmail: 'support@wyllex.com',
+  appStore: resolveAppStore(
+    import.meta.env?.PUBLIC_APP_STORE_URL,
+    import.meta.env?.PUBLIC_APP_STORE_ID,
+  ),
   socialLinks: [] as { label: string; url: string }[],
   posthog: {
     key: import.meta.env?.PUBLIC_POSTHOG_KEY || '',
@@ -17,13 +24,18 @@ export const site = {
     anonKey: import.meta.env?.PUBLIC_SUPABASE_ANON_KEY || '',
   },
   legal: {
+    /** The operator named on every legal page. Confirm the legal entity and address before launch. */
     operator: 'Wyllex',
-    updated: '29 September 2026',
-    privacyUpdated: '9 December 2026',
+    /** Postal address for legal notices. Empty until confirmed; the legal pages show it once set. */
+    address: '',
+    /** Effective date shared by the legal pages. */
+    effective: '10 December 2026',
+    effectiveISO: '2026-12-10',
     jurisdiction: 'England and Wales',
+    minimumAge: 16,
   },
 } as const;
-export const primaryCta = {
-  href: site.appStoreUrl || '/#waitlist',
-  label: site.appStoreUrl ? 'Download on the App Store' : 'Join the waitlist',
-};
+
+export const primaryCta = site.appStore.url
+  ? { href: site.appStore.url, label: 'Download on the App Store', short: 'Get the app' }
+  : { href: '/#get-wyllex', label: 'Join the waitlist', short: 'Join the waitlist' };

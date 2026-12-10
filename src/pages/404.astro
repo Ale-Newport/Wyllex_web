@@ -2,15 +2,23 @@
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="Page not found — Wyllex" noindex>
-  <section class="legal-main" data-theme="light">
-    <div class="legal-content">
-      <div class="eyebrow">404 / A WRONG TURN.</div>
-      <h1>No case to answer.</h1>
-      <p class="legal-intro">This page doesn’t exist. Let’s get you back to the good stuff.</p>
-      <a class="button button-dark" href="/">
-        Back to Wyllex
-      </a>
+<Layout title="Page not found — Wyllex" description="This page doesn’t exist." noindex light>
+  <section class="doc not-found" data-theme="light">
+    <div class="container">
+      <div class="doc-head">
+        <h1>No case to answer.</h1>
+        <p class="doc-summary">
+          There’s no page at this address. It may have moved, or the link may be mistyped.
+        </p>
+        <p class="doc-actions">
+          <a class="button button-ink" href="/">
+            Back to Wyllex
+          </a>
+          <a class="text-button" href="/support">
+            Support
+          </a>
+        </p>
+      </div>
     </div>
   </section>
 </Layout>

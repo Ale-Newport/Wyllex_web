@@ -1,0 +1,49 @@
+---
+/**
+ * The App Store call to action. With a configured listing it shows Apple's official, unaltered
+ * badge linked to the listing. Until then it shows a plain "Coming soon" line, with no link,
+ * and the waitlist stays the action.
+ */
+import { site } from '../../config/site';
+import { appStoreBadge } from '../../lib/appStore';
+interface Props {
+  tone?: 'dark' | 'light';
+  waitlist?: boolean;
+}
+const { tone = 'dark', waitlist = true } = Astro.props;
+const url = site.appStore.url;
+---
+
+{url ? (
+  <div class="store-cta" data-store="live">
+    <a class="store-badge" href={url} data-track="app_store_clicked">
+      <img
+        src={appStoreBadge.src}
+        alt={appStoreBadge.alt}
+        width={appStoreBadge.width}
+        height={appStoreBadge.height}
+        referrerpolicy="no-referrer"
+      />
+    </a>
+    <p class="store-note">Free to download. For iPhone and iPad.</p>
+  </div>
+) : (
+  <div class="store-cta" data-store="soon">
+    {waitlist && (
+      <a
+        class:list={['button', tone === 'dark' ? 'button-mint' : 'button-ink']}
+        href="/#get-wyllex"
+        data-track="hero_cta_clicked"
+      >
+        Join the waitlist
+      </a>
+    )}
+    <p class="store-soon">
+      <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </svg>
+      Coming soon to the App Store
+    </p>
+  </div>
+)}

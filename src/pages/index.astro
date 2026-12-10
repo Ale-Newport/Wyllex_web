@@ -1,182 +1,188 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ProductExperience from '../components/sections/ProductExperience';
-import SubjectExplorer from '../components/sections/SubjectExplorer';
+import Story from '../components/story/Story';
+import MasteryLadder from '../components/demos/MasteryLadder';
+import Flashcards from '../components/demos/Flashcards';
+import AppLimitsDemo from '../components/demos/AppLimitsDemo';
 import Waitlist from '../components/sections/Waitlist';
+import AppStoreCta from '../components/ui/AppStoreCta.astro';
+import { Phone, PhoneScreenImage } from '../components/phone/Phone';
 import { BrandMark } from '../components/ui/BrandMark';
-import { Icon } from '../components/ui/Icon';
 import { site } from '../config/site';
+
+const app = {
+  '@type': 'SoftwareApplication',
+  name: site.name,
+  description: site.description,
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'iOS, iPadOS',
+  url: site.url,
+  publisher: { '@id': `${site.url}/#organization` },
+  ...(site.appStore.url ? { installUrl: site.appStore.url, downloadUrl: site.appStore.url } : {}),
+};
+const tour = [
+  {
+    src: '/media/app/study.webp',
+    alt: 'The Study tab: cards due for review, each module with its topics by level from Not started to Mastered, and an activity chart.',
+    title: 'Study',
+    body: 'Your modules, topics and exam dates in one place. An exam date shapes the Exam prep feed and spaces your flashcards so they come back before it.',
+  },
+  {
+    src: '/media/app/create.webp',
+    alt: 'The Create tab: video lesson, flashcards, quiz, mock exam, lecture notes and podcast, each with a one-line description.',
+    title: 'Create',
+    body: 'Video lessons, flashcards, quizzes, timed mock exams, notes and podcasts, from a topic or your own documents.',
+  },
+  {
+    src: '/media/app/profile.webp',
+    alt: 'The Profile tab: plan, the usage statistics switch turned off, Download my data, Privacy policy, Sign out and Delete account.',
+    title: 'Profile',
+    body: 'Your plan, your preferences and your data. Download everything, or delete your account, right here.',
+  },
+];
 ---
 
-<Layout>
-  <ProductExperience client:load />
-  <div class="page-content" data-theme="light">
-    <section class="section-intro container" aria-labelledby="law-heading">
-      <div class="eyebrow">
-        <span class="eyebrow-dot" aria-hidden="true" />
-        ONE DISCIPLINE. A DIFFERENT APPROACH.
-      </div>
-      <div class="intro-grid">
-        <h2 class="section-heading" id="law-heading">
-          Built for Law.
-          <br />
-          <em>Not just learning.</em>
-        </h2>
+<Layout jsonLd={[app]}>
+  <Story client:load>
+    <AppStoreCta />
+  </Story>
+
+  <section class="practice" id="practice" data-theme="light" aria-labelledby="practice-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="practice-title">Watching isn’t knowing.</h2>
         <p>
-          Law has its own language. Its own logic. Its own “wait, what?” moments. Wyllex connects
-          the cases, rules, and ideas behind your degree.
+          A lesson moves a topic to Introduced. Only graded practice moves it further: quiz answers,
+          self-marked written answers and flashcard reviews. Try both below.
         </p>
       </div>
-      <div class="law-taxonomy">
-        <span>
-          <small>01</small>Modules
-        </span>
-        <span>
-          <small>02</small>Cases
-        </span>
-        <span>
-          <small>03</small>Statutes
-        </span>
-        <span>
-          <small>04</small>Legal principles
-        </span>
-        <span>
-          <small>05</small>Revision
-        </span>
-      </div>
-    </section>
-    <section class="subjects-section container" id="subjects" aria-label="Explore Law subjects">
-      <div class="section-topline">
-        <h2 class="eyebrow">FAMILIAR SUBJECTS. FRESH PERSPECTIVES.</h2>
-        <span>Find your next rabbit hole.</span>
-      </div>
-      <SubjectExplorer client:visible />
-    </section>
-    <section class="how-section" id="how-it-works" aria-labelledby="how-heading">
-      <div class="container">
-        <div class="how-heading">
-          <div>
-            <div class="eyebrow">LESS SETUP. MORE “I GET IT.”</div>
-            <h2 class="section-heading" id="how-heading">
-              From your timetable
-              <br />
-              to your timeline.
-            </h2>
-          </div>
-          <p>
-            No elaborate study system.
-            <br />
-            Just a better way to spend a few minutes.
-          </p>
+      <div class="practice-grid">
+        <div class="demo">
+          <h3>Earn the next level</h3>
+          <MasteryLadder client:visible />
         </div>
-        <div class="steps-grid">
-          <article class="step">
-            <span class="step-number">01 / YOUR SUBJECTS</span>
-            <div class="step-visual" aria-hidden="true">
-              <div class="mini-modules">
-                {[
-                  ['CR', 'Criminal Law', '#dfb09a'],
-                  ['CO', 'Contract Law', '#d8c5d6'],
-                  ['TO', 'Tort Law', '#b8e3ce'],
-                ].map(([short, name, color]) => (
-                  <span>
-                    <i style={`background:${color}`}>{short}</i>
-                    {name}
-                    <Icon name="check" size={13} />
-                  </span>
-                ))}
-              </div>
-            </div>
-            <h3>Choose your subjects.</h3>
-            <p>
-              Choose your modules and add your notes. Start with the material that matters to your
-              course.
-            </p>
-          </article>
-          <article class="step">
-            <span class="step-number">02 / YOUR FEED</span>
-            <div class="step-visual" aria-hidden="true">
-              <div class="mini-feed">
-                <span>YOUR DAILY DOSE OF LAW</span>
-                <strong>
-                  One concept.
-                  <br />
-                  One minute.
-                </strong>
-                <Icon name="play" />
-                <p>Tort Law · Made to make sense</p>
-              </div>
-            </div>
-            <h3>Make it a reel.</h3>
-            <p>
-              Choose a topic and a visual format. Turn the next tricky concept into something you
-              can watch.
-            </p>
-          </article>
-          <article class="step">
-            <span class="step-number">03 / YOUR MOMENTUM</span>
-            <div class="step-visual" aria-hidden="true">
-              <div class="mini-streak">
-                <div>
-                  <Icon name="flame" size={29} />
-                  <strong>
-                    7 days<small>Look at you go.</small>
-                  </strong>
-                </div>
-                <div>
-                  {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day) => (
-                    <span>
-                      <i>
-                        <Icon name="check" size={11} />
-                      </i>
-                      {day}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <h3>A little, often.</h3>
-            <p>
-              Watch, open Study, test yourself. Keep the reels you want to come back to in your
-              library.
-            </p>
-          </article>
+        <div class="demo">
+          <h3>Cards that come back on time</h3>
+          <p class="demo-intro">
+            Cards are scheduled with spaced repetition (FSRS): each comes back just before you’d
+            forget it.
+          </p>
+          <Flashcards client:visible />
         </div>
       </div>
-    </section>
-    <section
-      class="waitlist-section"
-      id="waitlist"
-      data-theme="dark"
-      aria-labelledby="waitlist-heading"
-    >
-      <div class="waitlist-watermark" aria-hidden="true">
-        <BrandMark size={560} />
+    </div>
+  </section>
+
+  <section class="tour" id="inside" aria-labelledby="tour-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="tour-title">The rest of your degree, in three tabs.</h2>
+        <p>
+          Upload PDFs, Word and PowerPoint files, text, Markdown, subtitles or images. They stay
+          private to you, are used only to make your own study material, and are deleted with your
+          account.
+        </p>
       </div>
-      <div class="container waitlist-grid">
-        <div class="waitlist-copy">
-          <div class="eyebrow">YOUR NEXT CHAPTER STARTS HERE.</div>
-          <h2 id="waitlist-heading">
-            Better scrolling.
-            <br />
-            Coming soon.
-          </h2>
-          <p>
-            Be first to hear when Wyllex is ready.
-            <br />A little Law in your feed. A lot more in your head.
-          </p>
+      <ul class="tour-list" tabindex="0" aria-label="Study, Create and Profile tabs">
+        {tour.map((item) => (
+          <li class="tour-item">
+            <Phone className="tour-phone">
+              <PhoneScreenImage src={item.src} alt={item.alt} />
+            </Phone>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="tour-note">App screens shown with sample study data.</p>
+    </div>
+  </section>
+
+  <section class="limits" id="app-limits" data-theme="light" aria-labelledby="limits-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="limits-title">Put the other feeds on hold.</h2>
+        <p>
+          App Limits uses Apple’s Screen Time to cap the apps that eat into your study time. You
+          pick them in Apple’s own picker. When the time is up, iOS pauses them until tomorrow.
+        </p>
+      </div>
+      <AppLimitsDemo client:visible />
+      <p class="limits-privacy">
+        Your choices and your usage stay on your iPhone. Apple hands Wyllex only opaque tokens, so
+        we never see which apps you chose or how long you use them. Turn it off any time.
+      </p>
+    </div>
+  </section>
+
+  <section class="yours" id="your-data" data-theme="light" aria-labelledby="yours-title">
+    <div class="container yours-grid">
+      <h2 id="yours-title">What’s yours stays yours.</h2>
+      <dl class="yours-list">
+        <div>
+          <dt>Analytics is off until you turn it on.</dt>
+          <dd>
+            In the app and on this site. No ads, and no tracking across other companies’ apps.
+          </dd>
         </div>
         <div>
-          <Waitlist client:load />
+          <dt>Your documents train nothing.</dt>
+          <dd>
+            Uploads are private to you, used only for your own study material, and never used to
+            train AI models.
+          </dd>
+        </div>
+        <div>
+          <dt>Leave whenever you like.</dt>
+          <dd>Download all your data, or delete your account, from Profile. No email needed.</dd>
+        </div>
+        <div>
+          <dt>Screen Time data never leaves your iPhone.</dt>
+          <dd>App Limits works on the device, through Apple’s Screen Time.</dd>
+        </div>
+      </dl>
+      <p class="yours-links">
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/privacy-choices">Privacy Choices</a>
+        <a href="/delete-account">Delete your account</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="get" id="get-wyllex" aria-labelledby="get-title">
+    <div class="get-mark" aria-hidden="true">
+      <BrandMark size={520} />
+    </div>
+    <div class="container get-grid">
+      <div class="get-copy">
+        <h2 id="get-title">Start with one module.</h2>
+        {site.appStore.url ? (
+          <p>
+            Try Wyllex without an account, then sign in with Apple or email to keep your modules and
+            progress. Wyllex Pro is an optional subscription; its price and billing period are shown
+            in the app before you buy.
+          </p>
+        ) : (
+          <p>
+            Wyllex is coming to the App Store for iPhone and iPad. Leave your email and we’ll tell
+            you the day it’s ready. Wyllex Pro will be an optional subscription, with its price
+            shown in the app before you buy.
+          </p>
+        )}
+        <AppStoreCta waitlist={false} />
+      </div>
+      {!site.appStore.url && (
+        <div class="get-form">
+          <Waitlist client:visible />
           <p class="form-note signup-email">
-            Prefer to join by email?{' '}
+            Prefer email? Write to{' '}
             <a href={`mailto:${site.contactEmail}?subject=Wyllex%20early%20access`}>
               {site.contactEmail}
             </a>
             .
           </p>
         </div>
-      </div>
-    </section>
-  </div>
+      )}
+    </div>
+  </section>
 </Layout>

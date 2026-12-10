@@ -113,6 +113,7 @@ export default function Waitlist() {
           name="email"
           type="email"
           autoComplete="email"
+          spellCheck={false}
           placeholder="you@university.ac.uk"
           required
           maxLength={254}
@@ -147,7 +148,7 @@ export default function Waitlist() {
       </div>
       <button
         type="submit"
-        className="button button-dark"
+        className="button button-mint"
         disabled={!ready || status === 'loading'}
       >
         <span>{status === 'loading' ? 'Saving your place…' : 'Get early access'}</span>

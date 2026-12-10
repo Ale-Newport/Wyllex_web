@@ -10,7 +10,8 @@
 | `PUBLIC_SUPABASE_ANON_KEY` | For signup   | Pages runtime / `.dev.vars`        | Public **publishable** key (`sb_publishable_…`); legacy anon JWT also supported; RLS applies |
 | `PUBLIC_POSTHOG_KEY`       | No           | Build / `.env`                     | PostHog project token; empty disables analytics and consent UI |
 | `PUBLIC_POSTHOG_HOST`      | With PostHog | Build / `.env`                     | Ingestion host; default `https://eu.i.posthog.com`             |
-| `PUBLIC_APP_STORE_URL`     | No           | Build / `.env`                     | Changes primary CTAs to the App Store                          |
+| `PUBLIC_APP_STORE_URL`     | At launch    | Build / `.env`                     | App Store listing (`https://apps.apple.com/…`); shows Apple's badge instead of “Coming soon” |
+| `PUBLIC_APP_STORE_ID`      | At launch    | Build / `.env`                     | Numeric App Store ID; adds the Smart App Banner and, alone, builds the listing URL |
 | `RESEND_API_KEY`           | No           | Pages runtime secret / `.dev.vars` | Optional signup confirmation email                             |
 | `RESEND_FROM_EMAIL`        | With Resend  | Pages runtime / `.dev.vars`        | Verified sender; defaults to brand contact in site config      |
 
@@ -66,7 +67,7 @@ For CLI deployment, authenticate with Wrangler, then run `npm run deploy`. Wrang
    - Status: **301**
    - Preserve query string: **on**
 4. Enable **Always Use HTTPS** and verify both HTTP hostnames redirect to HTTPS. Keep TLS in Full (strict) where an origin is relevant. Pages manages its own certificates.
-5. Confirm `/`, `/privacy`, `/terms`, `/robots.txt`, `/sitemap-index.xml` and `/og.png` resolve on the apex; confirm `www` preserves path and query on redirect.
+5. Confirm `/`, `/privacy`, `/terms`, `/support`, `/delete-account`, `/robots.txt`, `/sitemap-index.xml` and `/og.png` resolve on the apex; confirm `www` preserves path and query on redirect.
 
 Host-based redirects must be configured at the zone. Cloudflare Pages `_redirects` accepts relative source paths and cannot express this host condition. The checked-in file documents this intentionally; it contains no invalid absolute-source rule. Security headers include HSTS, a restrictive permissions policy, anti-framing and CSP. Because HSTS includes subdomains, confirm every active Wyllex subdomain supports HTTPS before public launch.
 
@@ -74,9 +75,9 @@ Host-based redirects must be configured at the zone. Cloudflare Pages `_redirect
 
 Set the project key and ingestion host, then rebuild. Only explicit events are captured:
 
-`page_view`, `hero_cta_clicked`, `scroll_demo_started`, `scroll_demo_completed`, `waitlist_started`, `waitlist_joined`, `subject_viewed`.
+`page_view`, `hero_cta_clicked`, `scroll_demo_started`, `scroll_demo_completed`, `demo_used` (with `demo`: `mastery`, `flashcard` or `app_limits`), `app_store_clicked`, `waitlist_started`, `waitlist_joined`.
 
-There is no PostHog SDK, autocapture, session replay, persistent analytics ID, or email/university collection. A small typed client sends events to PostHog's public ingestion API **after consent**. A random page-session identifier exists only in memory. Only the pathname is sent, never query strings; location enrichment and person-profile creation are disabled. The consent choice is stored locally, and “Privacy choices” in the footer permits withdrawal. DNT and GPC disable collection even if consent was previously accepted.
+There is no PostHog SDK, autocapture, session replay, persistent analytics ID, or email/university collection. A small typed client sends events to PostHog's public ingestion API **after consent**. A random page-session identifier exists only in memory. Only the pathname is sent, never query strings; location enrichment and person-profile creation are disabled. The consent choice is stored locally; “Website analytics choice” in the footer and the button on `/privacy-choices` reopen it. DNT and GPC disable collection even if consent was previously accepted.
 
 The default CSP permits EU/US PostHog ingestion domains. For a self-hosted PostHog host, also add its exact HTTPS origin to `connect-src` in `public/_headers`. Do not use a wildcard for every domain. Verify the browser sends no analytics request before consent, sends the intended events after acceptance, and stops after withdrawal. Configure the project's retention period and confirm it matches the policy before launch.
 
@@ -86,44 +87,55 @@ Optional: verify the sender domain in Resend, configure SPF/DKIM as instructed b
 
 Only a newly inserted signup triggers an email. Delivery runs through `waitUntil`; a delivery failure does not undo a successfully saved signup. Duplicate signups do not trigger another email. No subscriber details or provider response bodies are logged. The confirmation includes a reply-to address and instructions to leave the list. No marketing campaign is sent automatically. Process unsubscribe requests before any later mailing.
 
-## Editing the brand and content
+## App Store launch
 
-- **`src/config/brand.json`** and **`src/components/ui/BrandMark.tsx`**: shared logo geometry and exported asset palette. Regenerate SVG/PNG files with `npm run assets`.
-- **`src/styles/brand.css`**: forest-green visual identity, dark app chrome and creation-screen treatment.
-- **`src/config/site.ts`**: brand, domain/canonical origin, contact, social links, App Store link, analytics/Supabase public settings and legal metadata. Empty social links render nothing.
-- **`src/lib/content.ts`**: the nine chapters and eight Law subject descriptions/examples.
-- **`src/components/sections/ProductExperience.tsx`**: scroll pacing, chapter controls, mobile/reduced-motion decisions and analytics milestones.
-- **`src/components/phone/PhoneFrame.tsx`**: persistent device frame and screen transitions.
-- **`src/components/app/AppUI.tsx`**: reusable fictional iOS screens and original SVG illustrations. Replace lesson content here; the native design grid is 338 × 702 pixels.
-- **`src/styles/global.css`**: brand tokens, responsive layouts, phone/UI styling and motion.
-- **`scripts/generate-og.mjs`**: original social artwork source. Run `npm run assets` after changing its copy or visual direction. `public/og.svg` and `public/og.png` are committed outputs.
+Until the app is live, leave `PUBLIC_APP_STORE_URL` and `PUBLIC_APP_STORE_ID` empty. Every call to action then reads “Coming soon to the App Store” (no link) next to the waitlist, and nothing points at a store page.
+
+On launch day, set both in the Pages **build** environment (Production) and redeploy:
+
+- `PUBLIC_APP_STORE_URL`: the listing, for example `https://apps.apple.com/gb/app/wyllex/id1234567890`. Only `https://apps.apple.com` or `itunes.apple.com` URLs are accepted.
+- `PUBLIC_APP_STORE_ID`: the numeric ID from that URL. It adds `<meta name="apple-itunes-app">`, so Safari on iPhone shows the Smart App Banner.
+
+The site then shows Apple's official, unaltered “Download on the App Store” badge (loaded from `tools.applemarketingtools.com`, which the CSP allows in `img-src`), the header button becomes “Get the app”, the waitlist form is removed, and the SoftwareApplication data gains `installUrl`. `src/lib/appStore.ts` validates both values; an invalid value is ignored rather than producing a broken link. `npx playwright test --project=store` checks this state against a build made with test values.
+
+## Editing the content
+
+- **`src/config/site.ts`**: name, domain, contact addresses, App Store settings, analytics/Supabase public settings and legal metadata (`operator`, `address`, `effective`, `jurisdiction`, `minimumAge`). The legal pages read these values.
+- **`src/lib/lessons.ts`**: the four lessons in the feed: title, module, jurisdiction, source and licence, and narration. Media files and their sizes are in [docs/media.md](media.md).
+- **`src/components/story/Story.tsx`**: the hero and the three story chapters, the scroll pacing (`chapterStarts`, `lessonStarts`) and the GSAP ScrollTrigger set-up. `PINNED_QUERY` must match the pinned media query in `global.css`.
+- **`src/components/story/ReelFeed.tsx`**: the Reels tab drawn in iOS points (one point is 1/402 of the screen width), its sheets and lazy video playback.
+- **`src/components/demos/`**: mastery ladder, flashcards (intervals from `src/lib/fsrs.ts`) and the App Limits demo.
+- **`src/pages/*.astro`**: landing page and the legal, support and contact pages, laid out by `src/layouts/DocLayout.astro`.
+- **`src/styles/global.css`**: tokens, type, every component and the responsive and reduced-motion layouts.
+- **`src/config/brand.json`**, **`src/components/ui/BrandMark.tsx`** and **`scripts/generate-og.mjs`**: the W mark and social artwork. Run `npm run assets` after changing them.
 - **`functions/api/waitlist.ts`**: server-only signup and confirmation delivery.
 
-Set `PUBLIC_APP_STORE_URL` to the final HTTPS listing and rebuild to activate the App Store CTA. Until then, every primary acquisition link leads to the waitlist. Do not insert fake store URLs or social handles.
+Do not insert fake store URLs, ratings, prices or social handles.
 
 ## Accessibility and performance
 
-Semantic landmarks, a skip link, visible focus styles, keyboard subject tabs, associated form labels, live form results and reduced-motion support are implemented. Decorative app screens are hidden from assistive technology; equivalent chapter copy is present in the document. All essential content is server-rendered. Fonts are self-hosted. SVG/CSS visuals avoid image/video downloads and autoplay constraints. GSAP changes transforms and CSS properties; React state updates only when the active chapter or format changes. Secondary subject interaction hydrates when visible.
+Semantic landmarks, a skip link, visible focus rings, labelled controls, live regions for demo results and form states, and a reduced-motion alternative are implemented. With reduced motion, or on screens under 960 × 600, the story is a normal static page: nothing is pinned, and no video plays until the visitor presses play. Lesson clips are muted, captioned (burned in plus a WebVTT track), described by their narration for screen readers, and have a pause button. All content is server-rendered and readable without JavaScript. Fonts are self-hosted and preloaded. Videos use `preload="none"` and only the visible lesson loads; images carry dimensions and load lazily below the fold. GSAP and ScrollTrigger load only on large screens that allow motion.
 
-The test suite covers browser engines, small phones, tablet, navigation, reduced motion, signup states, keyboard controls, no-JavaScript fallback, metadata, links, missing pages and automated WCAG checks. Automated checks complement visual inspection; they do not certify full accessibility. Real iOS Safari and assistive-technology testing should also be part of ongoing releases.
+The test suite covers Chromium, WebKit and Firefox, an iPhone profile at 375 and 390 wide, every page, both App Store states, reduced motion, keyboard focus, no-JavaScript content, metadata, structured data, links, the 404 page and axe WCAG 2.2 AA checks on every page. Automated checks complement visual inspection; they do not certify full accessibility. Test with VoiceOver on a real iPhone before launch.
 
-See [release validation](validation.md) for the recorded browser checks, 25 passing unit tests and the initial release’s mobile Lighthouse results (97 performance; 100 accessibility, best practices and SEO), including the limits of local and mocked-provider testing.
+See [release validation](validation.md) for the recorded results.
 
 ## Founder decisions to confirm before public launch
 
-These are operational/legal confirmations, not unfinished interface work:
+These are operational and legal confirmations, not unfinished interface work:
 
-- Confirm the operating person's or entity's legal name, contact address requirements, jurisdiction and ownership. The central config currently names **Wyllex**, with **England and Wales** as the governing law.
-- Activate and monitor **hello@wyllex.com**, including privacy and deletion requests.
-- Have counsel review the privacy notice, terms, minimum age (16+), provider arrangements, international transfers, consent language, and learning/content disclaimers for the actual launch markets. No legal-compliance certification is claimed.
-- Implement the stated retention process: waitlist details up to 12 months after public launch; discontinued waitlists deleted within 90 days. Confirm the actual PostHog retention and provider backup policies.
-- Confirm course/jurisdiction coverage and have qualified subject reviewers verify educational material before placing it in the released app. Website examples are introductory UK/EU illustrations, not the full curriculum.
-- Confirm the iOS focus/app-blocking functionality, permissions and availability before representing it as a released feature.
+- Confirm the legal name of the operator and a postal address. The legal pages name **Wyllex** with **England and Wales** as governing law; set `site.legal.address` in `src/config/site.ts` and the address appears on the Privacy Policy, Terms and Contact pages. Apple's terms expect the developer's address to be available to users.
+- Activate and monitor **support@wyllex.com** and **hello@wyllex.com**. The Privacy Policy promises a reply to rights requests within one month and explains email deletion requests.
+- Have counsel review the Privacy Policy, Terms of Service, Subscription Terms, Privacy Choices and Delete your account pages (all effective 10 December 2026) for the launch markets. No legal-compliance certification is claimed.
+- App Limits is in the iOS app (branch `claude/wyllex-web-ios-redesign-a79beb`), but it can reach the App Store only once Apple grants the Family Controls (Distribution) entitlement. The site, Privacy Policy, Terms and Support pages describe it (Screen Time, on-device data, opaque tokens). If the first release goes out without it, remove the App Limits section from `src/pages/index.astro`, the header link and those passages.
+- Confirm the app settings the policy relies on: Sentry with PII, screenshots and request data off; PostHog off by default with no session replay; RevenueCat device-identifier collection off; OpenAI and Gemini paid-API terms; Supabase in eu-west-1.
+- Keep the waitlist retention promise: details deleted up to 12 months after public launch.
 
 ## Deployment checklist
 
 - [ ] `npm install`, `npm run lint`, `npm test`, `npm run build`, `npm run test:e2e` pass.
-- [ ] Review desktop/mobile, full story, reduced motion and all three main routes.
+- [ ] Review desktop/mobile, the full story, reduced motion and every page.
+- [ ] On launch day, set `PUBLIC_APP_STORE_URL` and `PUBLIC_APP_STORE_ID`, rebuild, and check the badge and Smart App Banner on an iPhone.
 - [ ] Apply Supabase migration; configure runtime URL and anon key; verify one real signup and duplicate in staging.
 - [ ] Verify anonymous records cannot be listed, modified or deleted.
 - [ ] Configure rate limiting and monitor signup errors.

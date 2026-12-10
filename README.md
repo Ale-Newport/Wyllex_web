@@ -2,7 +2,7 @@
 
 ### Law worth scrolling.
 
-A product website for an upcoming iOS learning app for Law students. An interactive phone carries visitors from a first concept to a personalised learning feed, study tools and notes-to-reel creation, with an early-access waitlist at the end of the story.
+The website for Wyllex, a learning app for Law students on iPhone and iPad. A live phone plays real Wyllex lessons as the page scrolls, with footnotes explaining what each control does, followed by hands-on practice demos, the other app tabs, App Limits, how your data is handled, and the App Store or waitlist call to action. It also hosts the app's Privacy Policy, Terms, Subscription Terms, Support and account-deletion pages.
 
 **Astro · React · TypeScript · Tailwind CSS · GSAP · Cloudflare Pages**
 
@@ -10,17 +10,18 @@ A product website for an upcoming iOS learning app for Law students. An interact
 
 ![Wyllex live website with its forest-green identity and interactive phone preview](docs/images/wyllex.jpg)
 
-*The deployed website, captured in October 2026. The phone shows an illustrative app preview.*
+*The previous design, captured in October 2026. The App Store launch redesign replaces it.*
 
 ## The experience
 
-- **A product story in nine chapters:** subjects, a scrolling feed, different teaching formats, study aids, creation, focus and progress.
-- **An interactive Law explorer:** eight subjects with keyboard-accessible navigation and concept previews.
-- **An original visual identity:** forest green, paper and mint, with a folded-W mark and self-hosted typography.
-- **Responsive motion:** desktop and mobile compositions, chapter navigation and a reduced-motion alternative.
-- **A complete web foundation:** waitlist integration, privacy and terms pages, social artwork, sitemap, robots and a custom 404.
+- **The annotated lesson:** a pinned, scroll-linked story (GSAP ScrollTrigger) where the page scroll swipes a Reels feed of four real lesson clips. Numbered marks on the phone point to notes in the margin: captions and transcript, Report a problem, and the sources label. On phones and with reduced motion it becomes a static page, and the feed swipes inside the phone.
+- **Practice you can try:** a mastery ladder (watching only reaches Introduced; right answers climb) and flashcards you flip and grade, showing the app's FSRS intervals.
+- **App Limits:** pick a limit, run the day, and see the Screen Time shield.
+- **Launch-ready:** Apple's official badge once `PUBLIC_APP_STORE_URL` is set, “Coming soon to the App Store” and the waitlist until then, and the Smart App Banner with `PUBLIC_APP_STORE_ID`.
+- **The legal and help pages the App Store needs:** Privacy Policy, Privacy Choices, Terms of Service, Subscription Terms, Support (FAQ), Contact and Delete your account, all effective 10 December 2026.
+- **The forest identity:** deep forest, paper and mint, the folded W, Manrope, DM Sans and Literata italic for the margin notes.
 
-This repository contains the website and its waitlist Function. The iOS app is a separate product; the interface examples and statistics shown here are illustrative.
+No stats, ratings or testimonials appear on the site; app screens are labelled as showing sample study data.
 
 ## Run locally
 
@@ -33,7 +34,7 @@ npm ci
 npm run dev
 ```
 
-Open **[localhost:4321](http://localhost:4321)**. Scroll through the story, use its chapter buttons and explore the Law subjects. Stop the server with `Ctrl+C`.
+Open **[localhost:4321](http://localhost:4321)**. Scroll through the story and try the demos. Stop the server with `Ctrl+C`.
 
 Astro's development server renders the website but does not execute Cloudflare Pages Functions. The signup flow needs the Cloudflare emulator and configured Supabase values; an unconfigured signup shows a recoverable error instead of a false success.
 
@@ -59,14 +60,17 @@ flowchart LR
     Function -. optional .-> Email[Resend confirmation]
 ```
 
-Static pages carry the narrative and metadata; React islands provide the interactive story, subject explorer and waitlist. A small Pages Function handles signup validation and database writes. Analytics and email are optional integrations.
+Static pages carry the content and metadata; React islands provide the story and feed, the practice and App Limits demos, and the waitlist. A small Pages Function handles signup validation and database writes. Analytics and email are optional integrations.
 
 | Path | Purpose |
 | --- | --- |
-| `src/pages/` | Landing page, legal pages, robots and 404 |
-| `src/components/` | Product story, phone UI, subject explorer and waitlist |
-| `src/config/` + `src/lib/` | Brand, site settings, content and shared behaviour |
-| `src/styles/` | Typography, colour and responsive presentation |
+| `src/pages/` | Landing page, legal, support and contact pages, robots and 404 |
+| `src/components/story/` | The pinned story and the Reels feed |
+| `src/components/demos/` | Mastery ladder, flashcards and App Limits |
+| `src/components/ui/` | Header, footer, App Store call to action, consent banner |
+| `src/config/` + `src/lib/` | Site settings, lessons, App Store and FSRS helpers, analytics |
+| `src/styles/global.css` | Tokens, typography, components and responsive layouts |
+| `public/media/` | Lesson clips, posters, captions and app screens ([media guide](docs/media.md)) |
 | `functions/api/waitlist.ts` | Signup endpoint |
 | `supabase/migrations/` | Waitlist schema and access policies |
 | `public/` | Brand exports, social artwork and hosting headers |
@@ -82,11 +86,12 @@ Static pages carry the narrative and metadata; React islands provide the interac
 | `npm run check` | Lint, unit tests and build |
 | `npm run test:e2e` | Browser checks against the built site and emulator |
 | `npm run assets` | Regenerate brand and social artwork |
+| `npm run screens` | Render the earlier composed app screens into `public/media/app/` (they are simulator captures now) |
 
-Before running browser tests, build the site and install the browsers with `npx playwright install chromium firefox webkit`. Test setup and the release validation record are in [docs/validation.md](docs/validation.md).
+Before running browser tests, build the site and install the browsers with `npx playwright install chromium firefox webkit`. Playwright also builds a second copy into `dist-store/` with test App Store values to check the launch state. Set `SHOTS_DIR=/some/folder` to save review screenshots of every page. Test setup and the release validation record are in [docs/validation.md](docs/validation.md).
 
-The clean-clone install, local development server, production build and 26 unit tests were checked on **22 October 2026**. The public domain was also checked before linking it here. The earlier browser and accessibility results retain their original dates in the validation record.
+The App Store launch redesign was checked on **10 December 2026**: see [release validation](docs/validation.md).
 
 ## Further reading
 
-[Brand system](docs/brand.md) · [Service configuration and deployment](docs/SETUP.md) · [Release validation](docs/validation.md)
+[Brand system](docs/brand.md) · [Site media](docs/media.md) · [Service configuration and deployment](docs/SETUP.md) · [Release validation](docs/validation.md)

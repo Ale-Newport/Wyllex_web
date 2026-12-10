@@ -1,0 +1,100 @@
+---
+import DocLayout from '../layouts/DocLayout.astro';
+import { site } from '../config/site';
+
+const mail = `mailto:${site.supportEmail}`;
+const toc = [
+  { id: 'what', label: 'What Wyllex Pro is' },
+  { id: 'price', label: 'Price and billing' },
+  { id: 'trials', label: 'Free trials' },
+  { id: 'renewal', label: 'Automatic renewal' },
+  { id: 'cancel', label: 'Cancelling' },
+  { id: 'refunds', label: 'Refunds' },
+  { id: 'restore', label: 'Restoring purchases' },
+  { id: 'changes', label: 'Changes' },
+];
+---
+
+<DocLayout
+  title="Subscription Terms — Wyllex"
+  heading="Subscription Terms"
+  description="How Wyllex Pro works: price shown before purchase, automatic renewal, cancelling in your Apple Account, refunds through Apple and restoring purchases."
+  summary="Wyllex Pro is optional. Apple handles the payment, and you can cancel in your Apple Account settings whenever you like."
+  toc={toc}
+>
+  <p>
+    These terms add to our <a href="/terms">Terms of Service</a> and apply when you buy Wyllex Pro
+    in the app.
+  </p>
+
+  <h2 id="what">What Wyllex Pro is</h2>
+  <p>
+    Wyllex is free to download and use within daily limits. Wyllex Pro is an optional subscription
+    that gives you a deeper lesson feed, higher daily limits, mock exams and podcasts, and bigger
+    uploads. The current benefits are listed on the Wyllex Pro screen in the app before you buy.
+    Limits reset daily, and your plan is checked by our server for every request.
+  </p>
+
+  <h2 id="price">Price and billing</h2>
+  <p>
+    The price, currency and billing period of each Wyllex Pro option are shown in the app, as set in
+    the App Store for your country, before you confirm a purchase. Payment is charged to your Apple
+    Account when you confirm. Apple processes the payment; we never see your card details.
+  </p>
+
+  <h2 id="trials">Free trials</h2>
+  <p>
+    Some options may include a free trial or an introductory offer. If one is available to you, the
+    app shows it, with its length, before you buy. Apple decides who is eligible; usually it is
+    available once per Apple Account. When a free trial ends, the subscription starts and you are
+    charged unless you cancel at least 24 hours before the trial ends.
+  </p>
+
+  <h2 id="renewal">Automatic renewal</h2>
+  <p>
+    Subscriptions renew automatically unless cancelled at least 24 hours before the end of the
+    current period. Your Apple Account is charged for renewal within 24 hours before the period
+    ends, at the price then in effect. If the price changes, Apple tells you in advance and, where
+    the law or Apple’s rules require it, asks you to agree before renewing at the new price.
+  </p>
+
+  <h2 id="cancel">Cancelling</h2>
+  <ol class="steps">
+    <li>On your iPhone or iPad, open Settings.</li>
+    <li>Tap your name, then Subscriptions.</li>
+    <li>Choose Wyllex, then Cancel Subscription.</li>
+  </ol>
+  <p>
+    You can also go there from the app: Profile, then Manage subscription. After you cancel, Wyllex
+    Pro stays active until the end of the period you have paid for. Deleting the app or your Wyllex
+    account does not cancel your subscription. See Apple’s guide,{' '}
+    <a href="https://support.apple.com/en-gb/118428" rel="noopener noreferrer">
+      If you want to cancel a subscription from Apple
+    </a>
+    .
+  </p>
+
+  <h2 id="refunds">Refunds</h2>
+  <p>
+    Purchases are made with Apple, so refunds are handled by Apple under its policies, and we cannot
+    issue them ourselves. To ask for one, go to{' '}
+    <a href="https://reportaproblem.apple.com" rel="noopener noreferrer">
+      reportaproblem.apple.com
+    </a>
+    . Your statutory rights as a consumer are not affected.
+  </p>
+
+  <h2 id="restore">Restoring purchases</h2>
+  <p>
+    On a new device, or after reinstalling, open Profile, then See Wyllex Pro, then Restore
+    purchases, while signed in to the Apple Account you paid with. Your subscription is linked to
+    your Wyllex account, so sign in to the same Wyllex account too. If it still doesn’t appear,
+    write to <a href={mail}>{site.supportEmail}</a>.
+  </p>
+
+  <h2 id="changes">Changes</h2>
+  <p>
+    We may change what Wyllex Pro includes. If a change takes away something important you are
+    paying for, we will tell you in advance so you can cancel before your next renewal.
+  </p>
+</DocLayout>

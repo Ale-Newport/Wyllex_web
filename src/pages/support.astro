@@ -1,0 +1,191 @@
+---
+import DocLayout from '../layouts/DocLayout.astro';
+import { site } from '../config/site';
+
+/** Answers are trusted HTML written here; the FAQPage data uses the same text without tags. */
+const support = `<a href="mailto:${site.supportEmail}">${site.supportEmail}</a>`;
+const groups = [
+  {
+    id: 'start',
+    title: 'Getting started',
+    items: [
+      {
+        q: 'What is Wyllex?',
+        a: [
+          'A study app for Law students, for iPhone and iPad. Add your modules and Wyllex builds a feed of short, narrated lessons on their topics, with flashcards, quizzes and mock exams to practise. Each lesson shows its jurisdiction and the sources it was grounded in.',
+        ],
+      },
+      {
+        q: 'Do I need an account?',
+        a: [
+          'No. You can try Wyllex without one, with a limited number of lessons a day. Create an account with Sign in with Apple or your email to keep your modules and progress, and to upload documents.',
+        ],
+      },
+      {
+        q: 'Are Wyllex lessons legal advice?',
+        a: [
+          'No. Lessons, cards and questions are AI-generated study aids. They can contain mistakes and are not an authoritative statement of the law. Tap the label on a lesson to see its sources, and check them and your course materials.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'account',
+    title: 'Your account and data',
+    items: [
+      {
+        q: 'How do I delete my account?',
+        a: [
+          'In the app, go to Profile, tap Delete account, type DELETE and tap Delete my account. This permanently deletes your account and everything in it. If you subscribe to Wyllex Pro, cancel the subscription first: deleting your account doesn’t cancel it.',
+          `No longer have the app? Email ${support} from the address on your account. <a href="/delete-account">More about deleting your account</a>.`,
+        ],
+      },
+      {
+        q: 'How do I get a copy of my data?',
+        a: [
+          'Go to Profile and tap Download my data. When the file is ready, tap Share my data export to save it or send it where you like.',
+        ],
+      },
+      {
+        q: 'Why did my downloaded lessons disappear after I signed out?',
+        a: [
+          'Signing out removes your data and downloaded lessons from the device, so nobody else using it can see them. Sign in again and they come back from your account.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pro',
+    title: 'Wyllex Pro and purchases',
+    items: [
+      {
+        q: 'How do I restore purchases?',
+        a: [
+          'Sign in to the same Wyllex account and the Apple Account you paid with. Then go to Profile, tap See Wyllex Pro and tap Restore purchases. If Wyllex Pro still doesn’t show, email ' +
+            support +
+            '.',
+        ],
+      },
+      {
+        q: 'How do I cancel Wyllex Pro?',
+        a: [
+          'In Profile, tap Manage subscription. Or open Settings on your iPhone or iPad, tap your name, then Subscriptions, then Wyllex. Cancel at least 24 hours before the period ends to avoid the next renewal. You keep Wyllex Pro until the end of the period you paid for.',
+        ],
+      },
+      {
+        q: 'How do I get a refund?',
+        a: [
+          'Purchases are made with Apple, so Apple handles refunds. Ask for one at <a href="https://reportaproblem.apple.com" rel="noopener noreferrer">reportaproblem.apple.com</a>. More in our <a href="/subscription-terms">Subscription Terms</a>.',
+        ],
+      },
+      {
+        q: 'How much does Wyllex Pro cost?',
+        a: [
+          'The price and billing period for your country are shown in the app before you buy, on the Wyllex Pro screen. Wyllex itself is free to download.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'lessons',
+    title: 'Lessons',
+    items: [
+      {
+        q: 'How do I report a lesson?',
+        a: [
+          'In the lesson, tap More, then Report a problem, and pick the reason: inaccurate, wrong jurisdiction, outdated or inappropriate. Reports go to our review queue, never to analytics. A shared lesson reported by several students is withdrawn until it has been reviewed.',
+        ],
+      },
+      {
+        q: 'Why did a lesson disappear?',
+        a: [
+          'Lessons made ahead for your feed are removed if you don’t watch them, and lessons can be withdrawn after reports while we review them. Lessons you asked for or saved stay until you delete them. Their text and sources are kept, so a lesson can be made again.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'limits',
+    title: 'App Limits',
+    items: [
+      {
+        q: 'App Limits isn’t pausing my apps. What can I check?',
+        a: [
+          'Make sure Screen Time is turned on in Settings, then open App Limits in Wyllex: if it asks for Screen Time access, allow it again. Check that the apps you want are selected in Apple’s picker and that a daily limit is set. If it still doesn’t work, restart your iPhone and update iOS.',
+        ],
+      },
+      {
+        q: 'Can Wyllex see which apps I use?',
+        a: [
+          'No. Apple gives Wyllex only opaque tokens for the apps you choose, and your usage is measured by iOS on your device. Nothing about it is sent to us.',
+        ],
+      },
+      {
+        q: 'How do I turn App Limits off?',
+        a: [
+          'Open App Limits in Wyllex and tap Remove limits. You can also turn off Wyllex’s Screen Time access in the Settings app.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'updates',
+    title: 'Updates',
+    items: [
+      {
+        q: 'The app says “Update Wyllex to continue”.',
+        a: [
+          'Your version no longer works with Wyllex’s servers. Update from the App Store, then tap I’ve updated — check again. Your account, modules, progress and downloads are kept.',
+        ],
+      },
+    ],
+  },
+];
+const strip = (html: string) => html.replace(/<[^>]+>/g, '');
+const faq = {
+  '@type': 'FAQPage',
+  mainEntity: groups.flatMap((g) =>
+    g.items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a.map(strip).join(' ') },
+    })),
+  ),
+};
+---
+
+<DocLayout
+  title="Support — Wyllex"
+  heading="Support"
+  description="Help with Wyllex: deleting your account, restoring purchases, cancelling Wyllex Pro, App Limits, reporting a lesson and updating the app."
+  summary="Answers to what students ask most. Still stuck? Email support."
+  toc={[
+    ...groups.map((g) => ({ id: g.id, label: g.title })),
+    { id: 'contact', label: 'Still need help?' },
+  ]}
+  effective={false}
+  jsonLd={[faq]}
+>
+  {groups.map((group) => (
+    <section class="faq-group" aria-labelledby={group.id}>
+      <h2 id={group.id}>{group.title}</h2>
+      <div class="faq">
+        {group.items.map((item) => (
+          <details>
+            <summary>{item.q}</summary>
+            <div class="answer">
+              {item.a.map((p) => (
+                <p set:html={p} />
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  ))}
+  <h2 id="contact">Still need help?</h2>
+  <p>
+    Email <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>, or use Profile, then
+    Contact support, in the app. Tell us which iPhone or iPad you use and what happened.
+  </p>
+</DocLayout>

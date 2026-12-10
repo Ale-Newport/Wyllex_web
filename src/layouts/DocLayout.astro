@@ -1,0 +1,57 @@
+---
+import Layout from './Layout.astro';
+import { site } from '../config/site';
+
+/** Reading pages: legal, support, contact. One column of prose with an optional contents list. */
+interface Props {
+  title: string;
+  heading: string;
+  description: string;
+  summary?: string;
+  toc?: { id: string; label: string }[];
+  effective?: boolean;
+  jsonLd?: Record<string, unknown>[];
+}
+const {
+  title,
+  heading,
+  description,
+  summary,
+  toc = [],
+  effective = true,
+  jsonLd = [],
+} = Astro.props;
+---
+
+<Layout title={title} description={description} jsonLd={jsonLd} light>
+  <article class="doc" data-theme="light">
+    <div class="container">
+      <header class="doc-head">
+        <h1>{heading}</h1>
+        {effective && (
+          <p class="doc-meta">
+            Effective <time datetime={site.legal.effectiveISO}>{site.legal.effective}</time>
+          </p>
+        )}
+        {summary && <p class="doc-summary">{summary}</p>}
+      </header>
+      <div class:list={['doc-body', { 'doc-body-single': toc.length === 0 }]}>
+        {toc.length > 0 && (
+          <nav class="doc-toc" aria-labelledby="toc-title">
+            <h2 id="toc-title">On this page</h2>
+            <ol>
+              {toc.map((item) => (
+                <li>
+                  <a href={`#${item.id}`}>{item.label}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        <div class="prose">
+          <slot />
+        </div>
+      </div>
+    </div>
+  </article>
+</Layout>
