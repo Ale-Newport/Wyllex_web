@@ -103,7 +103,7 @@ export default function AppLimitsDemo() {
         </p>
       </div>
       <div className="limits-device">
-        <Phone className="limits-phone">
+        <Phone className="limits-phone" motion={{ pose: [-12, 4, -1] }}>
           <PhoneScreenImage
             src="/media/app/applimits.webp"
             alt="The App Limits screen in Wyllex: a daily limit, three chosen apps shown only as icons, and a note that choices and usage stay on the iPhone."

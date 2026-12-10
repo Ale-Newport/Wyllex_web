@@ -15,7 +15,7 @@ const chapters = [
   },
   {
     title: 'Every lesson shows its working.',
-    body: 'Each lesson carries its jurisdiction, the sources it was grounded in with their licence, and an honest label: AI-generated, not legal advice. Spot something wrong? Report it from the lesson and it goes to review.',
+    body: 'Each lesson carries its jurisdiction, the sources it was grounded in with their licence, and an honest notice one tap away: AI-generated, not legal advice. Spot something wrong? Report it from the lesson and it goes to review.',
   },
   {
     title: 'Seven ways to explain a rule.',
@@ -137,6 +137,7 @@ export default function Story({ children }: { children?: ReactNode }) {
       id="lessons"
       ref={section}
       data-chapter={pinned ? chapter : undefined}
+      data-paused={playing ? undefined : ''}
       aria-labelledby="story-title"
     >
       <div className="story-stage">
@@ -160,7 +161,7 @@ export default function Story({ children }: { children?: ReactNode }) {
           ))}
         </div>
         <figure className="story-device">
-          <Phone className="story-phone">
+          <Phone className="story-phone" motion={{ pose: [-14, 5, -1.5], mode: 'story' }}>
             <ReelFeed
               index={index}
               onIndex={choose}
@@ -222,7 +223,7 @@ export default function Story({ children }: { children?: ReactNode }) {
               inappropriate.
             </li>
             <li>
-              The label opens the sources: {lesson.jurisdiction}, grounded in “
+              The ⓘ beside the module opens the notice and the sources: {lesson.jurisdiction}, grounded in “
               {lesson.source.article}”, {lesson.source.publisher}, {lesson.source.licence}.
             </li>
           </ol>

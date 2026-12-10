@@ -14,7 +14,8 @@ const reportReasons = ['Inaccurate', 'Wrong jurisdiction', 'Outdated', 'Inapprop
 
 /**
  * The Reels tab as a working demo: real lessons in a vertical, snapping feed, with the app's
- * overlay, action column, Sources, Transcript and Report sheets. Swipe or scroll inside the phone,
+ * overlay (white glyphs, no labels; the ⓘ beside the module opens the notice and sources), and
+ * its Sources, Transcript and Report sheets. Swipe or scroll inside the phone,
  * use the buttons beside it, or the arrow keys.
  */
 export function ReelFeed({
@@ -124,7 +125,13 @@ export function ReelFeed({
 
   return (
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape closes a sheet opened inside
-    <div className="reel" ref={root} onKeyDown={onKeyDown} data-sheet={sheet ?? undefined}>
+    <div
+      className="reel"
+      ref={root}
+      onKeyDown={onKeyDown}
+      data-sheet={sheet ?? undefined}
+      data-playing={(playing && visible) || undefined}
+    >
       <div className="reel-status" aria-hidden="true">
         <span>9:41</span>
         <span className="reel-status-icons">
@@ -134,8 +141,10 @@ export function ReelFeed({
         </span>
       </div>
       <div className="reel-picker" aria-hidden="true">
-        <span className="is-on">For you</span>
-        <span>Exam prep</span>
+        For you
+        <svg viewBox="0 0 24 24">
+          <path d="m7 10 5 5 5-5" />
+        </svg>
       </div>
       <div
         className="reel-track"
@@ -154,6 +163,7 @@ export function ReelFeed({
             <article
               key={item.slug}
               className="reel-slide"
+              style={{ '--poster': `url(${media.poster})` } as React.CSSProperties}
               aria-hidden={i !== index}
               inert={i !== index}
               data-active={i === index || undefined}
@@ -187,17 +197,17 @@ export function ReelFeed({
               </p>
               <div className="reel-info">
                 <h3 className="reel-title">{item.title}</h3>
-                <p className="reel-meta">{item.module}</p>
                 <button
                   type="button"
-                  className="reel-disclaimer"
+                  className="reel-meta"
+                  aria-label={`${item.module}. AI-generated, not legal advice. Show the notice and sources`}
                   onClick={(e) => openSheet('sources', e.currentTarget)}
                 >
+                  {item.module}
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="12" cy="12" r="9" />
                     <path d="M12 11v6M12 7.5v.5" />
                   </svg>
-                  AI-generated · not legal advice · see sources
                   <sup className="footnote-mark" aria-hidden="true">
                     3
                   </sup>
@@ -206,60 +216,55 @@ export function ReelFeed({
               <div className="reel-actions">
                 <button
                   type="button"
+                  aria-label="Like"
                   aria-pressed={useful[i]}
                   onClick={() => setUseful((u) => u.map((v, j) => (j === i ? !v : v)))}
                 >
-                  <b>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M7 11v9H4v-9h3Zm0 0 4-8c1.7 0 2.5 1.2 2.2 2.8L12.6 9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H7" />
-                    </svg>
-                  </b>
-                  <span>Useful</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 20s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10Z" />
+                  </svg>
                 </button>
                 <button
                   type="button"
+                  aria-label={saved[i] ? 'Saved' : 'Save'}
                   aria-pressed={saved[i]}
                   onClick={() => setSaved((s) => s.map((v, j) => (j === i ? !v : v)))}
                 >
-                  <b>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M6 3h12v18l-6-4-6 4V3Z" />
-                    </svg>
-                  </b>
-                  <span>{saved[i] ? 'Saved' : 'Save'}</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6.5 3.5h11v17l-5.5-4-5.5 4v-17Z" />
+                  </svg>
                 </button>
-                <button type="button" onClick={(e) => openSheet('transcript', e.currentTarget)}>
-                  <b>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M4 6h16M4 11h16M4 16h10" />
-                    </svg>
-                    <sup className="footnote-mark" aria-hidden="true">
-                      1
-                    </sup>
-                  </b>
-                  <span>Transcript</span>
+                <button
+                  type="button"
+                  aria-label="Transcript"
+                  onClick={(e) => openSheet('transcript', e.currentTarget)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 5.5h3.5v3.5c0 1.6-.9 2.6-2.4 3M10.5 5.5H14M10.5 9H20M4 14h16M4 18.5h16" />
+                  </svg>
+                  <sup className="footnote-mark" aria-hidden="true">
+                    1
+                  </sup>
                 </button>
-                <a href="#practice">
-                  <b>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <rect x="3" y="7" width="14" height="12" rx="2" />
-                      <path d="M7 4h12a2 2 0 0 1 2 2v10" />
-                    </svg>
-                  </b>
-                  <span>Practise</span>
+                <a href="#practice" aria-label="Practise">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="8" width="14" height="11.5" rx="2" />
+                    <path d="M7 4.5h11.5a2 2 0 0 1 2 2V16" />
+                  </svg>
                 </a>
-                <button type="button" onClick={(e) => openSheet('report', e.currentTarget)}>
-                  <b>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="5" cy="12" r="1.4" />
-                      <circle cx="12" cy="12" r="1.4" />
-                      <circle cx="19" cy="12" r="1.4" />
-                    </svg>
-                    <sup className="footnote-mark" aria-hidden="true">
-                      2
-                    </sup>
-                  </b>
-                  <span>More</span>
+                <button
+                  type="button"
+                  aria-label="More"
+                  onClick={(e) => openSheet('report', e.currentTarget)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="reel-more">
+                    <circle cx="5" cy="12" r="1.6" />
+                    <circle cx="12" cy="12" r="1.6" />
+                    <circle cx="19" cy="12" r="1.6" />
+                  </svg>
+                  <sup className="footnote-mark" aria-hidden="true">
+                    2
+                  </sup>
                 </button>
               </div>
             </article>

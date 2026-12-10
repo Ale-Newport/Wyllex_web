@@ -6,7 +6,7 @@ import Flashcards from '../components/demos/Flashcards';
 import AppLimitsDemo from '../components/demos/AppLimitsDemo';
 import Waitlist from '../components/sections/Waitlist';
 import AppStoreCta from '../components/ui/AppStoreCta.astro';
-import { Phone, PhoneScreenImage } from '../components/phone/Phone';
+import { Phone, PhoneScreenVideo } from '../components/phone/Phone';
 import { BrandMark } from '../components/ui/BrandMark';
 import { site } from '../config/site';
 
@@ -22,20 +22,26 @@ const app = {
 };
 const tour = [
   {
-    src: '/media/app/study.webp',
-    alt: 'The Study tab: cards due for review, each module with its topics by level from Not started to Mastered, and an activity chart.',
+    video: '/media/app/study.mp4',
+    poster: '/media/app/study.webp',
+    label: 'Recording of the Study tab: a 12-day streak, minutes studied and answers given, each module with its topics by level from Not started to Mastered, and an activity chart.',
+    pose: [16, 5, -2.5] as [number, number, number],
     title: 'Study',
     body: 'Your modules, topics and exam dates in one place. An exam date shapes the Exam prep feed and spaces your flashcards so they come back before it.',
   },
   {
-    src: '/media/app/create.webp',
-    alt: 'The Create tab: video lesson, flashcards, quiz, mock exam, lecture notes and podcast, each with a one-line description.',
+    video: '/media/app/create.mp4',
+    poster: '/media/app/create.webp',
+    label: 'Recording of the Create tab: starting a video lesson, choosing two topics from the Law of Torts module, and moving on to the next step.',
+    pose: [0, 9, 0] as [number, number, number],
     title: 'Create',
     body: 'Video lessons, flashcards, quizzes, timed mock exams, notes and podcasts, from a topic or your own documents.',
   },
   {
-    src: '/media/app/profile.webp',
-    alt: 'The Profile tab: plan, the usage statistics switch turned off, Download my data, Privacy policy, Sign out and Delete account.',
+    video: '/media/app/profile.mp4',
+    poster: '/media/app/profile.webp',
+    label: 'Recording of the Profile tab: plan, daily goal, depth and language, App Limits, notifications, and the usage statistics switch turned off.',
+    pose: [-16, 5, 2.5] as [number, number, number],
     title: 'Profile',
     body: 'Your plan, your preferences and your data. Download everything, or delete your account, right here.',
   },
@@ -84,17 +90,24 @@ const tour = [
         </p>
       </div>
       <ul class="tour-list" tabindex="0" aria-label="Study, Create and Profile tabs">
-        {tour.map((item) => (
+        {tour.map((item, i) => (
           <li class="tour-item">
-            <Phone className="tour-phone">
-              <PhoneScreenImage src={item.src} alt={item.alt} />
+            <Phone className="tour-phone" motion={{ pose: item.pose, float: i * 2.3 }}>
+              <PhoneScreenVideo src={item.video} poster={item.poster} label={item.label} />
             </Phone>
             <h3>{item.title}</h3>
             <p>{item.body}</p>
           </li>
         ))}
       </ul>
-      <p class="tour-note">App screens shown with sample study data.</p>
+      <div class="tour-foot">
+        <p class="tour-note">App screens recorded with sample study data.</p>
+        <button type="button" class="motion-toggle" data-motion-toggle hidden>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6V6Z" /></svg>
+          <span data-label>Pause previews</span>
+        </button>
+      </div>
     </div>
   </section>
 
@@ -186,3 +199,8 @@ const tour = [
     </div>
   </section>
 </Layout>
+
+<script>
+  import { initPhoneMotion } from '../lib/phoneMotion';
+  initPhoneMotion();
+</script>

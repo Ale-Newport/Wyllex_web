@@ -117,7 +117,7 @@ test('the feed plays only the active lesson and its controls work', async ({ pag
 test('the lesson sheets open, report and close with Escape', async ({ page }) => {
   await page.goto('/');
   await hydrated(page, '.story');
-  const opener = page.getByRole('button', { name: /AI-generated · not legal advice/ });
+  const opener = page.getByRole('button', { name: /AI-generated, not legal advice/ });
   await opener.click();
   const sheet = page.getByRole('dialog', { name: 'Sources' });
   await expect(sheet).toBeVisible();
@@ -214,14 +214,15 @@ test('reduced motion gives a static story with nothing playing', async ({ page }
 });
 
 test('videos are lazy, muted and captioned', async ({ page, request }) => {
-  // As served, no video preloads; only the one on screen starts loading once it plays.
+  // As served, no video preloads; only one on screen starts loading once it plays.
+  // Four lesson videos in the story, three silent app recordings in the tour.
   const html = await (await request.get('/')).text();
-  expect(html.match(/<video/g)).toHaveLength(4);
-  expect(html.match(/preload="none"/g)).toHaveLength(4);
+  expect(html.match(/<video/g)).toHaveLength(7);
+  expect(html.match(/preload="none"/g)).toHaveLength(7);
   await page.goto('/');
   await hydrated(page, '.story');
   const videos = page.locator('video');
-  await expect(videos).toHaveCount(4);
+  await expect(videos).toHaveCount(7);
   for (const v of await page.locator('.reel-slide[inert] video').all())
     await expect(v).toHaveAttribute('preload', 'none');
   for (const v of await videos.all()) {
@@ -229,9 +230,43 @@ test('videos are lazy, muted and captioned', async ({ page, request }) => {
     expect(
       await v.evaluate((el: HTMLVideoElement) => el.muted && el.hasAttribute('playsinline')),
     ).toBe(true);
-    await expect(v.locator('track[kind="captions"]')).toHaveCount(1);
     await expect(v).toHaveAttribute('aria-label', /.+/);
   }
+  // Lessons have speech, so captions; the app recordings have no sound track at all.
+  for (const v of await page.locator('.reel video').all())
+    await expect(v.locator('track[kind="captions"]')).toHaveCount(1);
+  await expect(page.locator('.tour video')).toHaveCount(3);
+});
+
+test('the tour recordings play on screen and pause with the toggle', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#inside');
+  const toggle = page.locator('.tour [data-motion-toggle]');
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveText('Pause previews');
+  const first = page.locator('.tour video').first();
+  // The phone floats, so it is never "stable" for Playwright's own scrolling.
+  await first.evaluate((v) => v.scrollIntoView({ block: 'center' }));
+  await expect.poll(() => first.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+  await toggle.click();
+  await expect(toggle).toHaveText('Play previews');
+  await expect.poll(() => first.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  // The phones stand at an angle, turned in 3D.
+  const transform = await page
+    .locator('.tour .phone')
+    .first()
+    .evaluate((el) => getComputedStyle(el).transform);
+  expect(transform).toMatch(/^matrix3d/);
+});
+
+test('under reduced motion the tour starts paused', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#inside');
+  await expect(page.locator('.tour [data-motion-toggle]')).toHaveText('Play previews');
+  const first = page.locator('.tour video').first();
+  await first.evaluate((v) => v.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(500);
+  expect(await first.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
 });
 
 test('waitlist validates and shows loading, success and duplicate states', async ({ page }) => {
