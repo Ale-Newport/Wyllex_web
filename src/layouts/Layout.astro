@@ -51,7 +51,7 @@ const organization = {
     <link rel="preload" href={manropeFont} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin="anonymous" />
-    <meta name="theme-color" content="#062f28" />
+    <meta name="theme-color" content={light ? '#f4f2eb' : '#062f28'} />
     <title>{title}</title>
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={canonical} />}

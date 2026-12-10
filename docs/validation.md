@@ -44,3 +44,17 @@ The npm override replaces `undici@7.29.0` with 7.29.1 to avoid the advisory repo
 ## Forest identity update
 
 The redesign was checked again with `npm run check` and the Chromium, WebKit and Firefox suite. The tests now additionally verify that focusing a chapter cannot scroll the sticky stage internally, and that the creation CTA fits inside the phone screen. Manual review covered the new forest/paper identity, folded-W logo, animated offer scene, notes-to-reel screen and mobile waitlist. The Lighthouse numbers above are from the initial visual release, not a fresh measurement of this redesign.
+
+## App Store launch redesign — 10 December 2026
+
+Checked locally against the production build in the Cloudflare Pages HTTPS emulator. No Lighthouse run was made for this release; measure it on the real domain after deployment.
+
+- `npm run check`: Astro check 0 errors, warnings or hints; ESLint clean; 34 unit tests passed (4 files: waitlist Function, analytics consent, App Store settings, FSRS intervals); 9 pages built.
+- `npx playwright test`: 56 passed, 4 skipped (the 3 screenshot tests, which run only with `SHOTS_DIR`, and the keyboard tab-order test in WebKit, whose default settings skip links when tabbing). Projects:
+  - **chromium, webkit, firefox** (1440 × 900, 1280 × 800, 1366 × 768): every page with metadata, one h1 and no console errors; axe WCAG 2.0/2.1/2.2 A and AA on all 8 pages and the 404; the coming-soon state (no App Store link, no `#` links, no Smart App Banner); truthful JSON-LD (no ratings or offers; FAQPage matches the visible FAQ); the pinned story's chapters and feed following the page scroll; only the visible lesson playing, pause and next; the Sources and Report sheets with Escape and focus return; the mastery ladder; flashcard grading with FSRS intervals; the App Limits shield; reduced motion (static story, nothing playing); lazy, muted, captioned videos; waitlist validation, loading, success, duplicate and unconfigured states; keyboard focus rings; every internal link and anchor, the sitemap, robots, the AASA file and the 404; content and the email fallback without JavaScript.
+  - **mobile** (iPhone 13 profile): every page at 375 and 390 wide with no horizontal overflow; the static story and swiping the feed inside the phone; the menu; the sideways tour; axe on the landing page.
+  - **store**: a second build with test App Store values (`1234567890`): Apple's badge linked to the listing, the Smart App Banner on every page, “Get the app” in the header, no waitlist form, `installUrl` in the app data, axe clean. Apple's badge image is stubbed in tests because they run offline.
+- `impeccable detect`: no findings. A Web Interface Guidelines review led to `color-scheme`, per-page `theme-color`, `touch-action`, `overscroll-behavior` on the feed, sheets and tour, `spellcheck` off on the email field, and `translate="no"` on the wordmark.
+- Manual review of desktop (1440) and phone (390) screenshots of every page, each story chapter and the launch state.
+
+Not tested here: real iPhone Safari and VoiceOver, the real App Store badge request (no network in the test environment), and the live waitlist, analytics and email providers.

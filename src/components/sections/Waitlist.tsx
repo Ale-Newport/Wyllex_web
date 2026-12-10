@@ -113,6 +113,7 @@ export default function Waitlist() {
           name="email"
           type="email"
           autoComplete="email"
+          spellCheck={false}
           placeholder="you@university.ac.uk"
           required
           maxLength={254}

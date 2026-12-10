@@ -36,6 +36,10 @@ export const scrollStory = (page: Page, fraction: number) =>
  * visible before that, but do nothing until React takes over.
  */
 export async function hydrated(page: Page, selector: string) {
-  await page.locator(selector).first().scrollIntoViewIfNeeded();
-  await page.locator(`astro-island:not([ssr]) ${selector}`).first().waitFor();
+  // The island may use display: contents, so scroll its parent rather than wait for a box.
+  await page
+    .locator(selector)
+    .first()
+    .evaluate((el) => (el.closest('section') ?? el).scrollIntoView());
+  await page.locator(`astro-island:not([ssr]) ${selector}`).first().waitFor({ state: 'attached' });
 }

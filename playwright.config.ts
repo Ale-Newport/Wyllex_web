@@ -27,7 +27,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testMatch: 'site.spec.ts',
+      testMatch: ['site.spec.ts', 'shots.spec.ts'],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
     {
@@ -47,7 +47,7 @@ export default defineConfig({
     },
     {
       name: 'store',
-      testMatch: 'store.spec.ts',
+      testMatch: ['store.spec.ts', 'store-shots.spec.ts'],
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1440, height: 900 },
