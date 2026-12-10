@@ -4,20 +4,33 @@
 
 ## App screens: `public/media/app/`
 
-| File             | Shown                                           | Today                                    |
-| ---------------- | ----------------------------------------------- | ---------------------------------------- |
-| `reels.webp`     | Not on the page yet; reserved for the Reels tab | Simulator capture, iPhone 18 Pro Max     |
-| `study.webp`     | Tour: Study tab                                 | Simulator capture, iPhone 18 Pro Max     |
-| `create.webp`    | Tour: Create tab                                | Simulator capture, iPhone 18 Pro Max     |
-| `profile.webp`   | Tour: Profile tab                               | Simulator capture, iPhone 18 Pro Max     |
-| `applimits.webp` | App Limits demo, under the shield               | Simulator capture, iPhone Air            |
+| File             | Shown                                                  | Today                            |
+| ---------------- | ------------------------------------------------------ | -------------------------------- |
+| `study.mp4`      | Tour, Study phone: slow scroll to the activity chart and back | 10.3 s, 377 KB, iPhone 18 Pro |
+| `create.mp4`     | Tour, Create phone: start a video lesson, choose two topics | 12.1 s, 260 KB, iPhone 18 Pro |
+| `profile.mp4`    | Tour, Profile phone: scroll past App Limits to Privacy and back | 10.8 s, 516 KB, iPhone 18 Pro |
+| `study.webp`     | Poster of `study.mp4`, and the still under reduced motion | first frame, 33 KB            |
+| `create.webp`    | Poster of `create.mp4`                                 | first frame, 30 KB               |
+| `profile.webp`   | Poster of `profile.mp4`                                | first frame, 31 KB               |
+| `reels.webp`     | Not on the page yet; reserved for the Reels tab        | Simulator capture, iPhone 18 Pro Max |
+| `applimits.webp` | App Limits demo, under the shield                      | Simulator capture, iPhone Air    |
 
-- **Ratio:** 1206 : 2622 (iPhone 6.3-inch portrait, the iPhone 16 and 17 Pro size). Other iPhone portrait captures work if cropped to this ratio; the phone frame uses `object-fit: cover`.
-- **Size:** 603 × 1311 px (half resolution) is enough; screens display at most 340 CSS px wide. Up to 1206 × 2622 is fine if you want sharper Retina output; keep each file under about 120 KB.
-- **Format:** WebP, quality about 82. The status bar may stay in; the site draws its own Dynamic Island over the top 6% of the image.
-- **Content:** real app screens with sample study data. The tour caption says “App screens shown with sample study data”; keep that true. Do not show a real person's email or name.
+- **Ratio:** 1206 : 2622 (iPhone 6.3-inch portrait). Other iPhone portrait captures work if cropped to this ratio; the phone frame uses `object-fit: cover`.
+- **Recordings:** H.264 MP4, 590 × 1282, 30 fps, no audio track, 8 to 12 s, under about 600 KB, `+faststart`. They loop, so start and end on the same screen where you can (scroll down and back up). They load only when on screen and stop when scrolled away or paused with the tour's “Pause previews” button (`src/lib/phoneMotion.ts`).
+- **Posters and stills:** WebP, 603 × 1311 px, quality about 82, the recording's first frame. Keep each under about 120 KB.
+- **Content:** real app screens with sample study data. The tour caption says “App screens recorded with sample study data”; keep that true. Do not show a real person's email or name.
 
-The current files are simulator captures of the Debug build against the local stack with a preview (no-account) student and sample modules, taken on 10 December 2026: `xcrun simctl io booted screenshot study.png`, then `magick study.png -resize 603x1311^ -gravity north -extent 603x1311 -quality 82 study.webp`. The interim compositions they replaced can still be rendered with `npm run screens` (needs `npx playwright install chromium`).
+The current files were made on 10 December 2026 from the Debug build against the local stack, with a preview (no-account) student, sample modules and seeded progress, on an iPhone 18 Pro simulator with the status bar set to 9:41 (`xcrun simctl status_bar booted override --time 9:41`):
+
+```bash
+xcrun simctl io booted recordVideo --codec h264 --force study-raw.mp4   # Ctrl-C to stop
+ffmpeg -i study-raw.mp4 -vf "fps=30,scale=590:-2:flags=lanczos" -an -c:v libx264 -profile:v high \
+  -pix_fmt yuv420p -preset slow -crf 27 -movflags +faststart public/media/app/study.mp4
+xcrun simctl io booted screenshot study.png
+magick study.png -resize 603x1311! -quality 82 public/media/app/study.webp
+```
+
+Simulator recordings only write frames when the screen changes, so keep `fps=30` before any `trim`. The Create clip is three trimmed pieces of one recording joined with `concat`, to cut out the waits between taps. The interim compositions the stills replaced can still be rendered with `npm run screens` (needs `npx playwright install chromium`).
 
 ## Lesson clips: `public/media/lessons/`
 
