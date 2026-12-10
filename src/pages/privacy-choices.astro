@@ -1,0 +1,94 @@
+---
+import DocLayout from '../layouts/DocLayout.astro';
+import { site } from '../config/site';
+
+const mail = `mailto:${site.supportEmail}`;
+const analyticsOn = Boolean(site.posthog.key);
+---
+
+<DocLayout
+  title="Privacy Choices — Wyllex"
+  heading="Privacy Choices"
+  description="Turn analytics off in the Wyllex app and on wyllex.com, how we treat Do Not Track and Global Privacy Control, and how to use your privacy rights."
+  summary="Analytics is off until you turn it on, and you can change your mind at any time."
+>
+  <h2 id="app">In the app</h2>
+  <p>
+    Open Profile and use the “Share anonymous usage statistics” switch. It starts off. When it is
+    off, the app sends no usage statistics. Crash reports, which carry no personal details, help us
+    fix problems and are described in the <a href="/privacy#analytics">Privacy Policy</a>.
+  </p>
+  <p>
+    Notifications are your choice too: allow or refuse them when the app asks, and change them in
+    the Settings app or in Profile, then Notifications.
+  </p>
+
+  <h2 id="website">On this website</h2>
+  {analyticsOn ? (
+    <>
+      <p>
+        This site counts visits only if you choose “Allow analytics” in the banner. “Essential only”
+        keeps it off. Your choice is saved in this browser.
+      </p>
+      <p class="doc-actions">
+        <button type="button" class="button button-ink" id="change-analytics">
+          Change my website analytics choice
+        </button>
+      </p>
+    </>
+  ) : (
+    <p>
+      This site does not run analytics at the moment, so there is nothing to turn off. If we turn it
+      on, it will run only after you choose “Allow analytics”, and you will be able to change your
+      choice here.
+    </p>
+  )}
+  <p>
+    The site sets no advertising or tracking cookies. If your browser sends a Do Not Track or Global
+    Privacy Control signal, we treat it as a refusal and do not ask.
+  </p>
+
+  <h2 id="sale">We do not sell or share your information</h2>
+  <p>
+    We do not sell your personal information, and we do not share it for cross-context behavioural
+    advertising or targeted ads. There are no ads in Wyllex and no tracking across other companies’
+    apps or websites, so there is nothing to opt out of. If that ever changes, we will update this
+    page first and give you a way to say no.
+  </p>
+
+  <h2 id="rights">Using your rights</h2>
+  <ul>
+    <li>
+      <strong>See your data:</strong> Profile, then Download my data.
+    </li>
+    <li>
+      <strong>Delete it:</strong> Profile, then Delete account. See{' '}
+      <a href="/delete-account">how to delete your account</a>.
+    </li>
+    <li>
+      <strong>Correct it:</strong> Profile, then Name and studies.
+    </li>
+    <li>
+      <strong>Leave the waitlist:</strong> email{' '}
+      <a href={`mailto:${site.contactEmail}?subject=Unsubscribe`}>{site.contactEmail}</a> with
+      “Unsubscribe” as the subject.
+    </li>
+    <li>
+      <strong>Anything else</strong>, such as objecting to how we use your information: email{' '}
+      <a href={mail}>{site.supportEmail}</a>. We reply within one month.
+    </li>
+  </ul>
+  <p>
+    You can also complain to your data protection authority; in the UK that is the{' '}
+    <a href="https://ico.org.uk/make-a-complaint/" rel="noopener noreferrer">
+      Information Commissioner’s Office
+    </a>
+    .
+  </p>
+</DocLayout>
+
+<script>
+  document
+    .getElementById('change-analytics')
+    ?.addEventListener('click', () => window.dispatchEvent(new Event('wyllex:privacy-settings')));
+</script>

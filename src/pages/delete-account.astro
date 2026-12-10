@@ -1,0 +1,55 @@
+---
+import DocLayout from '../layouts/DocLayout.astro';
+import { site } from '../config/site';
+
+const subject = encodeURIComponent('Delete my Wyllex account');
+---
+
+<DocLayout
+  title="Delete your Wyllex account"
+  heading="Delete your account"
+  description="How to permanently delete your Wyllex account and data in the app, or by email if you no longer have the app."
+  summary="It takes a minute in the app, and it removes everything."
+>
+  <h2 id="in-the-app">In the app</h2>
+  <ol class="steps">
+    <li>Open Wyllex and go to Profile.</li>
+    <li>Tap Delete account.</li>
+    <li>Type DELETE to confirm, then tap Delete my account.</li>
+  </ol>
+  <p>
+    This permanently deletes your account, modules, progress, flashcards, notes, uploaded documents
+    and everything generated for you, and unlinks you at RevenueCat. It can’t be undone. If you want
+    a copy first, use Download my data in Profile before you delete.
+  </p>
+
+  <h2 id="subscription">If you subscribe to Wyllex Pro</h2>
+  <p>
+    Deleting your account doesn’t cancel your App Store subscription. Cancel it first in Profile,
+    then Manage subscription, or in Settings, then your name, then Subscriptions. See{' '}
+    <a href="/subscription-terms#cancel">how to cancel</a>.
+  </p>
+
+  <h2 id="by-email">Without the app</h2>
+  <p>
+    If you no longer have the app, email{' '}
+    <a href={`mailto:${site.supportEmail}?subject=${subject}`}>{site.supportEmail}</a> from the
+    address on your Wyllex account, with “Delete my Wyllex account” as the subject. If you used Sign
+    in with Apple with Hide My Email, write from the address that forwards to it, or tell us the
+    relay address. We will confirm the request is yours and then delete the account the same way the
+    app does.
+  </p>
+  <p>
+    If you only tried Wyllex without creating an account, there is no email or name to delete. Sign
+    out in Profile removes the preview from your device.
+  </p>
+
+  <h2 id="what-stays">What we keep</h2>
+  <p>
+    We keep only a record that the deletion happened, holding a one-way scrambled form of your
+    account ID. Apple and RevenueCat keep their own purchase records. Copies in provider backups
+    expire on their normal backup cycle. Lessons made only from public sources, which never
+    contained anything about you, may still be shown to other students. Details are in the{' '}
+    <a href="/privacy#retention">Privacy Policy</a>.
+  </p>
+</DocLayout>

@@ -1,0 +1,43 @@
+---
+import DocLayout from '../layouts/DocLayout.astro';
+import { site } from '../config/site';
+
+const { operator, address } = site.legal;
+---
+
+<DocLayout
+  title="Contact — Wyllex"
+  heading="Contact"
+  description="Email Wyllex: support@wyllex.com for help with the app, your account or a subscription, and hello@wyllex.com for everything else."
+  summary="Help with the app goes to support. For anything else, say hello."
+  effective={false}
+>
+  <dl class="contact-list">
+    <div>
+      <dt>Help with the app</dt>
+      <dd>
+        <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>
+      </dd>
+      <dd>
+        Your account, a lesson, a subscription, privacy or deleting your data. In the app you can
+        also use Profile, then Contact support.
+      </dd>
+    </div>
+    <div>
+      <dt>Everything else</dt>
+      <dd>
+        <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+      </dd>
+      <dd>Universities, press, partnerships, or just to say hello.</dd>
+    </div>
+  </dl>
+  <p>
+    Before you write, the <a href="/support">Support</a> page may already have the answer. To report
+    a problem with a specific lesson, use More, then Report a problem, in the lesson itself: the
+    report reaches our review queue with the lesson attached.
+  </p>
+  <p class="note">
+    Wyllex is operated by {operator}
+    {address ? `, ${address}` : ''}. We cannot give legal advice on your own situation.
+  </p>
+</DocLayout>

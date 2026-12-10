@@ -1,82 +1,197 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import DocLayout from '../layouts/DocLayout.astro';
 import { site } from '../config/site';
+
+const { operator, address, minimumAge, jurisdiction } = site.legal;
+const mail = `mailto:${site.supportEmail}`;
+const toc = [
+  { id: 'agreement', label: 'This agreement' },
+  { id: 'eligibility', label: 'Who can use Wyllex' },
+  { id: 'study-aid', label: 'A study aid, not legal advice' },
+  { id: 'your-content', label: 'Your content' },
+  { id: 'use', label: 'Using Wyllex fairly' },
+  { id: 'reports', label: 'Reporting a lesson' },
+  { id: 'pro', label: 'Wyllex Pro' },
+  { id: 'app-limits', label: 'App Limits' },
+  { id: 'updates', label: 'Updates and availability' },
+  { id: 'ip', label: 'Our content' },
+  { id: 'ending', label: 'Ending the agreement' },
+  { id: 'liability', label: 'Responsibility' },
+  { id: 'apple', label: 'Terms for the App Store app' },
+  { id: 'law', label: 'Law and contact' },
+];
 ---
 
-<Layout
-  title="Terms — Wyllex"
-  description="Terms for the Wyllex website and early access waitlist."
+<DocLayout
+  title="Terms of Service — Wyllex"
+  heading="Terms of Service"
+  description="The terms for using the Wyllex app for iPhone and iPad, wyllex.com and the waitlist: accounts, AI-generated study material, subscriptions and your rights."
+  summary="Use Wyllex to learn, check the sources, and keep it fair for everyone. Your statutory rights always apply."
+  toc={toc}
 >
-  <section class="legal-main" data-theme="light">
-    <article class="legal-content">
-      <div class="eyebrow">A FEW THINGS TO KNOW.</div>
-      <h1>The terms.</h1>
-      <p class="legal-date">Last updated {site.legal.updated}</p>
-      <p class="legal-intro">
-        These terms cover your use of the Wyllex website and early access waitlist, operated by{' '}
-        {site.legal.operator}. By using the site or joining the list, you agree to these terms.
-      </p>
-      <h2>Wyllex is coming soon</h2>
-      <p>
-        The app is in development and is not yet publicly available. Joining the waitlist is free.
-        It does not create a purchase, guarantee an invitation or launch date, or reserve a
-        particular price or feature. We will contact you about early access using the email you
-        provide.
-      </p>
-      <h2>What the preview shows</h2>
-      <p>
-        The website demonstrates our intended product experience. Screens, lesson formats,
-        recommendations, focus tools, learning statistics, and progress figures are illustrative
-        examples. They are not actual user results or promises about your learning outcomes.
-        Features, subject coverage, compatibility, and availability may change before launch.
-      </p>
-      <h2>Learning, not legal advice</h2>
-      <p>
-        Educational examples are simplified, introductory material, primarily drawing on UK and EU
-        Law. They are not legal advice, a substitute for your university materials, or an
-        authoritative statement of current law. Check primary sources, your course requirements, and
-        the relevant jurisdiction when studying or applying any rule.
-      </p>
-      <h2>Joining and leaving</h2>
-      <p>
-        Please provide an email you are entitled to use. You may leave the waitlist at any time by
-        emailing <a href={`mailto:${site.contactEmail}?subject=Unsubscribe`}>{site.contactEmail}</a>{' '}
-        with “Unsubscribe” in the subject line. How we use your details is described in our{' '}
-        <a href="/privacy">Privacy Policy</a>.
-      </p>
-      <h2>Using the website</h2>
-      <p>
-        You may browse and share links for personal, lawful purposes. Do not misuse the signup form,
-        submit another person’s details without permission, attempt unauthorised access, interfere
-        with the site, or use automated tools to collect personal information.
-      </p>
-      <h2>Our content</h2>
-      <p>
-        The Wyllex name, original design, illustrations, interface demonstrations, and website copy
-        belong to Wyllex or their respective owners. These terms do not grant rights to reproduce or
-        commercially exploit them. Other product names mentioned belong to their owners and do not
-        imply endorsement or affiliation.
-      </p>
-      <h2>Availability and responsibility</h2>
-      <p>
-        We take reasonable care with the website, but do not promise uninterrupted availability or
-        that every educational example is complete or current. To the extent permitted by law, we
-        are not responsible for loss resulting from reliance on illustrative educational content or
-        interruptions beyond our reasonable control. Nothing here excludes liability that cannot
-        lawfully be excluded, including liability for fraud, or limits your statutory rights.
-      </p>
-      <h2>Changes and future app terms</h2>
-      <p>
-        We may update these terms as the product develops. Any app launch, subscription, or purchase
-        will have its own terms presented before you use or buy it. The version on this page applies
-        to your current use of this website.
-      </p>
-      <h2>Governing law and contact</h2>
-      <p>
-        These terms are governed by the laws of {site.legal.jurisdiction}, without removing any
-        mandatory protections available where you live. For questions, contact{' '}
-        <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
-      </p>
-    </article>
-  </section>
-</Layout>
+  <h2 id="agreement">This agreement</h2>
+  <p>
+    These terms are an agreement between you and {operator} (“we”) for the Wyllex app for iPhone and
+    iPad, wyllex.com and the waitlist. By using any of them you accept these terms. Our{' '}
+    <a href="/privacy">Privacy Policy</a> explains how we handle your information, and our{' '}
+    <a href="/subscription-terms">Subscription Terms</a> apply if you buy Wyllex Pro.
+  </p>
+
+  <h2 id="eligibility">Who can use Wyllex</h2>
+  <p>
+    You must be at least {minimumAge}. You can try Wyllex without an account, with a limited number
+    of lessons a day. To keep your modules and progress, or to upload documents, create an account
+    with Sign in with Apple or your email. Keep access to your account secure and tell us if you
+    think someone else has used it.
+  </p>
+
+  <h2 id="study-aid">A study aid, not legal advice</h2>
+  <p>
+    Lessons, flashcards, quizzes, notes and other material in Wyllex are generated with AI from
+    public sources and from material you provide. Each item shows its jurisdiction and the sources
+    it was grounded in. AI can make mistakes, and the law changes. Wyllex material is not legal
+    advice, not a statement of the current law, and not a substitute for your course materials or
+    the primary sources. Check the sources, and never rely on Wyllex for a decision about a real
+    legal matter.
+  </p>
+  <p>
+    Your level for each topic reflects your practice in the app. It is a study guide, not a grade, a
+    qualification or a prediction of exam results.
+  </p>
+
+  <h2 id="your-content">Your content</h2>
+  <p>
+    You keep ownership of the documents, notes and other material you add. You give us permission to
+    store and process them, including with the AI providers named in our Privacy Policy, only to
+    make your study material and run the service for you. Material made from your documents stays
+    private to you. Only add material you have the right to use, such as your own notes or materials
+    your course lets you use for private study.
+  </p>
+  <p>
+    Lessons made only from public sources may be shown to other students studying the same topic.
+    Sources keep their own licences, which are shown with each lesson.
+  </p>
+
+  <h2 id="use">Using Wyllex fairly</h2>
+  <p>Please do not:</p>
+  <ul>
+    <li>upload anything unlawful, or material you have no right to use;</li>
+    <li>upload other people’s personal information without a lawful reason;</li>
+    <li>
+      try to get around usage limits, access other people’s data, or interfere with the app or our
+      servers;
+    </li>
+    <li>copy, scrape or resell Wyllex material or use it to train AI models;</li>
+    <li>present Wyllex material as legal advice to others.</li>
+  </ul>
+  <p>We may limit or suspend access to protect students or the service, and will tell you why.</p>
+
+  <h2 id="reports">Reporting a lesson</h2>
+  <p>
+    If a lesson is inaccurate, in the wrong jurisdiction, outdated or inappropriate, use More, then
+    Report a problem. Reports go to our review queue. A shared lesson reported by several students
+    is withdrawn until it has been reviewed.
+  </p>
+
+  <h2 id="pro">Wyllex Pro</h2>
+  <p>
+    Wyllex Pro is an optional auto-renewing subscription bought through the App Store. Its price,
+    billing period and any free trial are shown in the app before you buy. Payment, renewal,
+    cancellation and refunds are handled by Apple. The details are in our{' '}
+    <a href="/subscription-terms">Subscription Terms</a>.
+  </p>
+
+  <h2 id="app-limits">App Limits</h2>
+  <p>
+    App Limits uses Apple’s Screen Time to pause apps you choose after a daily limit. It depends on
+    iOS and your device settings. You can remove limits or turn off Screen Time access at any time.
+    It is a tool to support your focus, not a parental control or a guarantee that apps will be
+    blocked.
+  </p>
+
+  <h2 id="updates">Updates and availability</h2>
+  <p>
+    We improve Wyllex over time and may add, change or remove features. When a version of the app
+    can no longer work with our servers, the app asks you to update before you continue; your
+    account, modules, progress and downloads are kept. We aim to keep Wyllex available but cannot
+    promise it will always be uninterrupted or error-free.
+  </p>
+
+  <h2 id="ip">Our content</h2>
+  <p>
+    The Wyllex name, the W mark, the app, its design and the material we make belong to us or our
+    licensors. We give you a personal, non-transferable licence to use the app and its material for
+    your own study. Other names and marks belong to their owners.
+  </p>
+
+  <h2 id="ending">Ending the agreement</h2>
+  <p>
+    You can stop using Wyllex and <a href="/delete-account">delete your account</a> at any time.
+    Deleting your account does not cancel an App Store subscription; cancel that in your Apple
+    Account settings. We may end or suspend your access if you seriously or repeatedly break these
+    terms, and will tell you unless the law or safety prevents it.
+  </p>
+
+  <h2 id="liability">Responsibility</h2>
+  <p>
+    We provide Wyllex with reasonable care and skill. We are not responsible for losses that were
+    not foreseeable, for decisions you make by relying on Wyllex material instead of the primary
+    sources, or for business losses. Nothing in these terms limits liability for death or personal
+    injury caused by negligence, for fraud, or any other liability that cannot be limited by law,
+    and nothing affects your statutory rights as a consumer.
+  </p>
+
+  <h2 id="apple">Terms for the App Store app</h2>
+  <p>If you got Wyllex from Apple’s App Store, these points also apply:</p>
+  <ul>
+    <li>
+      This agreement is between you and {operator}, not Apple. We, not Apple, are responsible for
+      the app and its content.
+    </li>
+    <li>
+      Your licence is to use the app on Apple devices you own or control, as allowed by the Usage
+      Rules in the App Store Terms of Service.
+    </li>
+    <li>
+      We, not Apple, are responsible for maintenance and support. Apple has no obligation to provide
+      either.
+    </li>
+    <li>
+      If the app fails to meet any applicable warranty, you can notify Apple, and Apple will refund
+      the purchase price, if any. To the extent the law allows, Apple has no other warranty
+      obligation for the app.
+    </li>
+    <li>
+      We, not Apple, are responsible for any claims about the app, including product liability
+      claims, claims that it fails to meet a legal or regulatory requirement, and consumer
+      protection claims.
+    </li>
+    <li>
+      If anyone claims the app or your use of it infringes their intellectual property, we, not
+      Apple, are responsible for investigating, defending and settling that claim.
+    </li>
+    <li>
+      You confirm you are not in a country subject to a US Government embargo or designated as a
+      “terrorist supporting” country, and are not on a US Government list of prohibited or
+      restricted parties.
+    </li>
+    <li>You must also follow the terms of any third-party service you use with the app.</li>
+    <li>
+      Apple and its subsidiaries are third-party beneficiaries of this agreement and may enforce it
+      against you.
+    </li>
+  </ul>
+  <p>
+    Questions, complaints or claims about the app go to {operator} at{' '}
+    <a href={mail}>{site.supportEmail}</a>
+    {address && <>, or by post to {address}</>}.
+  </p>
+
+  <h2 id="law">Law and contact</h2>
+  <p>
+    These terms are governed by the law of {jurisdiction}. If you live elsewhere in the UK or in the
+    EU, you keep the protection of the mandatory laws where you live and can bring a claim in your
+    local courts. We may update these terms; if a change materially affects you, we will tell you
+    before it takes effect. Questions: <a href={mail}>{site.supportEmail}</a>.
+  </p>
+</DocLayout>
