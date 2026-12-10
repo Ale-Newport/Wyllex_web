@@ -6,6 +6,7 @@ export default defineConfig(
   {
     ignores: [
       'dist/**',
+      'dist-store/**',
       '.astro/**',
       '.wrangler/**',
       'node_modules/**',

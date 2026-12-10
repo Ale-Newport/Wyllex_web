@@ -23,7 +23,9 @@ const {
   jsonLd = [],
   light = false,
 } = Astro.props;
-const canonical = new URL(Astro.url.pathname, site.url).href;
+// With build.format 'file', pages render as /privacy.html and the home page as /index.html.
+const path = Astro.url.pathname.replace(/(index)?\.html$/, '');
+const canonical = new URL(path, site.url).href;
 const organization = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -52,7 +54,7 @@ const organization = {
     <meta name="theme-color" content="#062f28" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/brand-mark.png" />
     {site.appStore.id && <meta name="apple-itunes-app" content={`app-id=${site.appStore.id}`} />}

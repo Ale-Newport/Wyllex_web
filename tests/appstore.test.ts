@@ -19,7 +19,13 @@ describe('App Store configuration', () => {
     });
   });
   it('rejects links that are not an Apple listing, so no broken or placeholder link ships', () => {
-    for (const bad of ['#', '/download', 'http://apps.apple.com/app/id1', 'https://example.com/app', 'not a url'])
+    for (const bad of [
+      '#',
+      '/download',
+      'http://apps.apple.com/app/id1',
+      'https://example.com/app',
+      'not a url',
+    ])
       expect(resolveAppStore(bad, '').url).toBeNull();
     expect(resolveAppStore('', 'id123').id).toBeNull();
     expect(resolveAppStore('', '12').id).toBeNull();
