@@ -86,7 +86,7 @@ Static pages carry the content and metadata; React islands provide the story and
 | `npm run check` | Lint, unit tests and build |
 | `npm run test:e2e` | Browser checks against the built site and emulator |
 | `npm run assets` | Regenerate brand and social artwork |
-| `npm run screens` | Regenerate the interim app screens in `public/media/app/` |
+| `npm run screens` | Render the earlier composed app screens into `public/media/app/` (they are simulator captures now) |
 
 Before running browser tests, build the site and install the browsers with `npx playwright install chromium firefox webkit`. Playwright also builds a second copy into `dist-store/` with test App Store values to check the launch state. Set `SHOTS_DIR=/some/folder` to save review screenshots of every page. Test setup and the release validation record are in [docs/validation.md](docs/validation.md).
 

@@ -6,18 +6,18 @@
 
 | File             | Shown                                           | Today                                    |
 | ---------------- | ----------------------------------------------- | ---------------------------------------- |
-| `reels.webp`     | Not on the page yet; reserved for the Reels tab | Composed interim screen                  |
-| `study.webp`     | Tour: Study tab                                 | Composed interim screen                  |
-| `create.webp`    | Tour: Create tab                                | Composed interim screen                  |
-| `profile.webp`   | Tour: Profile tab                               | Composed interim screen                  |
-| `applimits.webp` | App Limits demo, under the shield               | Composed interim screen                  |
+| `reels.webp`     | Not on the page yet; reserved for the Reels tab | Simulator capture, iPhone 18 Pro Max     |
+| `study.webp`     | Tour: Study tab                                 | Simulator capture, iPhone 18 Pro Max     |
+| `create.webp`    | Tour: Create tab                                | Simulator capture, iPhone 18 Pro Max     |
+| `profile.webp`   | Tour: Profile tab                               | Simulator capture, iPhone 18 Pro Max     |
+| `applimits.webp` | App Limits demo, under the shield               | Simulator capture, iPhone Air            |
 
 - **Ratio:** 1206 : 2622 (iPhone 6.3-inch portrait, the iPhone 16 and 17 Pro size). Other iPhone portrait captures work if cropped to this ratio; the phone frame uses `object-fit: cover`.
 - **Size:** 603 × 1311 px (half resolution) is enough; screens display at most 340 CSS px wide. Up to 1206 × 2622 is fine if you want sharper Retina output; keep each file under about 120 KB.
 - **Format:** WebP, quality about 82. The status bar may stay in; the site draws its own Dynamic Island over the top 6% of the image.
 - **Content:** real app screens with sample study data. The tour caption says “App screens shown with sample study data”; keep that true. Do not show a real person's email or name.
 
-The current files are interim compositions, rendered from `scripts/app-screens/screens.html` with real app copy and a real lesson frame, because no simulator captures existed when the site was built. Replace them with simulator captures when you have them (for example `xcrun simctl io booted screenshot study.png`, then convert to WebP at the size above). To regenerate the interim set instead, run `npm run screens` (needs `npx playwright install chromium`).
+The current files are simulator captures of the Debug build against the local stack with a preview (no-account) student and sample modules, taken on 10 December 2026: `xcrun simctl io booted screenshot study.png`, then `magick study.png -resize 603x1311^ -gravity north -extent 603x1311 -quality 82 study.webp`. The interim compositions they replaced can still be rendered with `npm run screens` (needs `npx playwright install chromium`).
 
 ## Lesson clips: `public/media/lessons/`
 

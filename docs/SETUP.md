@@ -130,7 +130,6 @@ These are operational and legal confirmations, not unfinished interface work:
 - Confirm App Limits ships in the first release. The site, Privacy Policy, Terms and Support pages describe it (Screen Time, on-device data, opaque tokens). If it does not ship, remove the App Limits section from `src/pages/index.astro`, the header link and those passages.
 - Confirm the app settings the policy relies on: Sentry with PII, screenshots and request data off; PostHog off by default with no session replay; RevenueCat device-identifier collection off; OpenAI and Gemini paid-API terms; Supabase in eu-west-1.
 - Keep the waitlist retention promise: details deleted up to 12 months after public launch.
-- Replace the interim app screens with simulator captures (see [media](media.md)).
 
 ## Deployment checklist
 
