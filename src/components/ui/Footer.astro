@@ -1,44 +1,77 @@
 ---
 import { BrandMark } from './BrandMark';
 import { site } from '../../config/site';
+const groups = [
+  {
+    title: 'Wyllex',
+    links: [
+      { href: '/#lessons', label: 'Lessons' },
+      { href: '/#practice', label: 'Practice' },
+      { href: '/#app-limits', label: 'App Limits' },
+      { href: '/#get-wyllex', label: 'Get Wyllex' },
+    ],
+  },
+  {
+    title: 'Help',
+    links: [
+      { href: '/support', label: 'Support' },
+      { href: '/contact', label: 'Contact' },
+      { href: '/delete-account', label: 'Delete your account' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { href: '/privacy', label: 'Privacy Policy' },
+      { href: '/privacy-choices', label: 'Privacy Choices' },
+      { href: '/terms', label: 'Terms of Service' },
+      { href: '/subscription-terms', label: 'Subscription Terms' },
+    ],
+  },
+];
 ---
 
 <footer class="site-footer">
-  <div class="container">
-    <div class="footer-top">
-      <div class="footer-brand">
-        <a href="/" class="wordmark" aria-label="Wyllex home">
-          <BrandMark size={36} />
-          <span>wyllex</span>
-        </a>
-        <p>Law worth scrolling.</p>
-      </div>
-      <nav class="footer-links" aria-label="Footer navigation">
-        <a href="/#product">Product</a>
-        <a href="/#subjects">Subjects</a>
-        <a href="/privacy">Privacy</a>
-        <a href="/terms">Terms</a>
-        <a href={`mailto:${site.contactEmail}`}>Contact</a>
-        {site.socialLinks.map((link) => (
-          <a href={link.url} target="_blank" rel="noopener noreferrer">
-            {link.label}
-          </a>
-        ))}
-        {site.posthog.key && (
-          <button id="privacy-settings" type="button">
-            Privacy choices
-          </button>
-        )}
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a href="/" class="wordmark" aria-label="Wyllex home">
+        <BrandMark size={30} />
+        <span>wyllex</span>
+      </a>
+      <p class="footer-motto">Law worth scrolling.</p>
+      <p class="footer-mail">
+        <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>
+      </p>
+    </div>
+    {groups.map((group) => (
+      <nav class="footer-group" aria-label={group.title}>
+        <h2>{group.title}</h2>
+        <ul>
+          {group.links.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+          {group.title === 'Legal' && site.posthog.key && (
+            <li>
+              <button id="privacy-settings" type="button">
+                Website analytics choice
+              </button>
+            </li>
+          )}
+        </ul>
       </nav>
-    </div>
-    <div class="footer-bottom">
-      <span>
-        © {new Date().getFullYear()} {site.name}. All rights reserved.
-      </span>
-      <span>
-        Made for curious minds. <BrandMark size={16} />
-      </span>
-    </div>
+    ))}
+  </div>
+  <div class="container footer-bottom">
+    <p>
+      Lessons, cards and questions in Wyllex are AI-generated study aids, not legal advice. Check
+      the sources shown with each item.
+    </p>
+    <p>
+      © {new Date().getFullYear()} {site.legal.operator}. Apple, iPhone, iPad and App Store are
+      trademarks of Apple Inc., registered in the U.S. and other countries.
+    </p>
   </div>
 </footer>
 <script>

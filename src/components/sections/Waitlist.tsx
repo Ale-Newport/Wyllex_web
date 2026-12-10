@@ -147,7 +147,7 @@ export default function Waitlist() {
       </div>
       <button
         type="submit"
-        className="button button-dark"
+        className="button button-mint"
         disabled={!ready || status === 'loading'}
       >
         <span>{status === 'loading' ? 'Saving your place…' : 'Get early access'}</span>

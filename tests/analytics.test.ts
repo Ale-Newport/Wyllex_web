@@ -14,7 +14,7 @@ beforeEach(() => {
     setItem: (key: string, value: string) => storage.set(key, value),
   });
   vi.stubGlobal('navigator', { doNotTrack: null, globalPrivacyControl: false });
-  vi.stubGlobal('window', { location: { pathname: '/subjects' }, dispatchEvent: vi.fn() });
+  vi.stubGlobal('window', { location: { pathname: '/support' }, dispatchEvent: vi.fn() });
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}')));
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -28,13 +28,13 @@ describe('consent-only analytics', () => {
   });
   it('sends minimal anonymous events after acceptance', () => {
     setConsent('accepted');
-    track('subject_viewed', { subject: 'Tort Law' });
+    track('demo_used', { demo: 'flashcard' });
     expect(fetch).toHaveBeenCalledTimes(1);
     const options = vi.mocked(fetch).mock.calls[0][1]!;
     const body = JSON.parse(String(options.body));
     expect(body.properties).toMatchObject({
-      subject: 'Tort Law',
-      $current_url: 'https://wyllex.com/subjects',
+      demo: 'flashcard',
+      $current_url: 'https://wyllex.com/support',
       $process_person_profile: false,
       $geoip_disable: true,
     });

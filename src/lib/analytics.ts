@@ -6,7 +6,8 @@ export type AnalyticsEvent =
   | 'scroll_demo_completed'
   | 'waitlist_started'
   | 'waitlist_joined'
-  | 'subject_viewed';
+  | 'demo_used'
+  | 'app_store_clicked';
 export type Consent = 'accepted' | 'rejected';
 const consentKey = 'wyllex-analytics-consent';
 let sessionId: string | null = null;

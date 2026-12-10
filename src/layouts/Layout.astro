@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
-import '../styles/brand.css';
 import manropeFont from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import bodyFont from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
+import serifFont from '@fontsource-variable/literata/files/literata-latin-wght-italic.woff2?url';
 import Header from '../components/ui/Header.astro';
 import Footer from '../components/ui/Footer.astro';
 import CookieConsent from '../components/ui/CookieConsent';
@@ -11,23 +11,51 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** Extra JSON-LD objects for this page (each must describe what the page really shows). */
+  jsonLd?: Record<string, unknown>[];
+  /** Pages on a light ground start with a dark-on-light header. */
+  light?: boolean;
 }
-const { title = site.title, description = site.description, noindex = false } = Astro.props;
+const {
+  title = site.title,
+  description = site.description,
+  noindex = false,
+  jsonLd = [],
+  light = false,
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${site.url}/#organization`,
+  name: site.name,
+  url: site.url,
+  logo: `${site.url}/brand-mark.png`,
+  email: site.contactEmail,
+  contactPoint: [
+    { '@type': 'ContactPoint', contactType: 'customer support', email: site.supportEmail },
+  ],
+};
 ---
 
 <!doctype html>
 <html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
     <link rel="preload" href={manropeFont} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin="anonymous" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin="anonymous" />
     <meta name="theme-color" content="#062f28" />
-    <meta name="description" content={description} />
     <title>{title}</title>
+    <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand-mark.png" />
+    {site.appStore.id && <meta name="apple-itunes-app" content={`app-id=${site.appStore.id}`} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content="en_GB" />
@@ -46,69 +74,19 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={`${site.url}/og.png`} />
     {noindex && <meta name="robots" content="noindex" />}
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'Organization',
-        name: site.name,
-        url: site.url,
-        logo: `${site.url}/favicon.svg`,
-        email: site.contactEmail,
-        description: site.description,
-      })}
-    />
-    <noscript>
-      <style>
-        .experience {
-          height: auto !important;
-        }
-        .experience-sticky {
-          position: relative !important;
-        }
-        .no-script-story {
-          display: grid;
-          gap: 30px;
-          padding: 50px 24px;
-          background: #202819;
-        }
-        .no-script-story h2 {
-          font-size: 26px;
-          margin-bottom: 12px;
-        }
-        .no-script-story p {
-          color: #bec9ac;
-          line-height: 1.7;
-        }
-        .chapter-nav,
-        .mobile-menu-toggle {
-          display: none !important;
-        }
-        .mobile-nav {
-          position: static !important;
-          display: flex !important;
-          flex-direction: row !important;
-          flex-wrap: wrap !important;
-          padding: 8px 20px !important;
-          gap: 15px !important;
-        }
-        .mobile-nav a {
-          font-size: 12px !important;
-        }
-        .experience-inner {
-          padding-top: 130px !important;
-        }
-        .waitlist-form {
-          display: none !important;
-        }
-      </style>
-    </noscript>
+    <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+    {jsonLd.map((data) => (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify({ '@context': 'https://schema.org', ...data })}
+      />
+    ))}
   </head>
-  <body>
+  <body class:list={{ 'page-light': light }}>
     <a class="skip-link" href="#main">
       Skip to content
     </a>
-    <Header />
+    <Header light={light} />
     <main id="main">
       <slot />
     </main>
