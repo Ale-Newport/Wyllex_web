@@ -20,7 +20,7 @@ Missing `DATABASE_URL` yields HTTP 503 and a friendly retry/contact message. Mis
 
 ## Database (Neon)
 
-The waitlist lives in Neon (Free plan): project **`wyllex-web`** (`restless-rice-59401662`), region **AWS London (`aws-eu-west-2`)**, branch `production`, database `wyllex`, PostgreSQL 18. It moved from the Supabase project `wyllex-web` (paused, organization *Alejandro*) in December 2026. The iOS app's Supabase project `wyllex` (organization *Wyllex*, Pro) is separate and is not used by this website.
+The waitlist lives in Neon (Free plan): project **`wyllex-web`** (`restless-rice-59401662`), region **AWS London (`aws-eu-west-2`)**, branch `production`, database `wyllex`, PostgreSQL 18. It moved from the Supabase project `wyllex-web` (organization *Alejandro*) on 15 December 2026; that project has since been deleted. The iOS app's Supabase project `wyllex` (organization *Wyllex*, Pro) is separate and is not used by this website.
 
 Tooling: `npx neon@latest auth` signs the CLI in through the browser; `npx neon@latest plugins --agent claude-code` adds Neon's official MCP server and skills to Claude Code.
 
@@ -46,9 +46,12 @@ This remains an intentionally public signup endpoint. Configure sensible Cloudfl
 
 Administrative access, exports, correction and deletion use the owner connection (`psql`) or the Neon console SQL editor. Deletion requests should be verified against the signup address. Free includes 6 hours of instant restore history and one manual snapshot; take a `pg_dump` before risky changes.
 
-### Rollback
+### Backups and recovery
 
-The Supabase project `wyllex-web` is paused but kept, with its backup downloaded to `../wyllex_web_backups/supabase/`. To roll back, redeploy the commit before the Neon migration and resume that project in Supabase (needs a free active-project slot), restoring `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY` as Pages variables. Copy any signups taken on Neon meanwhile with `psql "$OWNER_URL" -c "\copy public.waitlist to 'waitlist.csv' csv header"`. Do not delete the Supabase project until the Neon setup has run in production for a few weeks and you hold a verified Neon dump.
+- **Instant restore (6 h):** `npx neon@latest branches restore production ^self@<ISO timestamp> --project-id restless-rice-59401662` undoes a bad change made in the last 6 hours.
+- **Snapshot:** `post-migration-2026-12-15` (Free allows one manual snapshot; it does not expire). Restore with `npx neon@latest snapshots restore post-migration-2026-12-15 --project-id restless-rice-59401662`.
+- **Off-site copy:** `../wyllex_web_backups/` (outside the repo, owner-only permissions) holds the original Supabase backup and the post-migration Neon export, with a README explaining how to restore. Refresh it before risky changes: `PGTZ=UTC psql "$OWNER_URL" -c "\\copy public.waitlist to 'waitlist.csv' csv header"`.
+- **Code rollback:** redeploy an earlier commit from the Cloudflare Pages dashboard; the database is unaffected.
 
 ## Cloudflare Pages deployment
 
