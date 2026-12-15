@@ -35,9 +35,11 @@ The font optimization uses self-hosted Latin WOFF2 files, explicit preloads, and
 
 ## Service and deployment boundaries
 
-No production service credentials were supplied. Successful and duplicate signup responses and email behavior were tested with mocked providers; the real Pages Function's missing-configuration response was exercised in each browser. No actual Supabase records or confirmation emails were created.
+Browser tests use mocked providers for successful and duplicate signups and email; the real Pages Function's missing-configuration response was exercised in each browser.
 
-Before accepting public signups, apply the migration, configure Supabase, and verify a real signup, case-insensitive duplicate and denied public reads/updates/deletes. If enabled, verify Resend delivery and PostHog consent with the real projects. Provision the Cloudflare Pages project, attach the domain, set the www redirect and confirm HTTPS. The [configuration guide](SETUP.md) contains the complete setup and founder/legal confirmation checklist.
+**Neon migration (15 December 2026).** The real Function ran in the Pages emulator against an isolated Neon branch: signup (201), case-variant duplicate (`duplicate`), malformed email (400) and cross-origin request (403) behaved as designed. `waitlist_writer` could insert but was denied SELECT, DELETE, supplying `id` and CREATE TABLE; a non-TLS connection was refused by Neon. After more than 5 minutes idle (scale to zero) a signup took 0.76 s end to end, then 0.03 s warm. The Supabase backup (`db_cluster-08-10-2026`) held one `waitlist` row, no Auth users or identities, no Storage buckets or objects and no webhooks; the row was restored first into a throwaway branch and then into production with identical content (sorted-row MD5 match, ids and timestamps preserved).
+
+After each database change, verify a real signup and case-insensitive duplicate on production (see [SETUP](SETUP.md#database-neon)). If enabled, verify Resend delivery and PostHog consent with the real projects. Provision the Cloudflare Pages project, attach the domain, set the www redirect and confirm HTTPS. The [configuration guide](SETUP.md) contains the complete setup and founder/legal confirmation checklist.
 
 The npm override replaces `undici@7.29.0` with 7.29.1 to avoid the advisory reported by the initially resolved version. It targets that exact dependency version so npm 10 (Cloudflare's Node 22 build environment) and npm 11 apply the same override, without affecting other major versions of `undici`. Re-evaluate this override with future Wrangler upgrades.
 

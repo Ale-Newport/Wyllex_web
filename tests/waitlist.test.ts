@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isValidEmail, validateWaitlist } from '../src/lib/waitlist';
-import { handleWaitlist, type Env } from '../functions/api/waitlist';
+import { handleWaitlist, insertSignup, type Env } from '../functions/api/waitlist';
 const env: Env = {
-  PUBLIC_SUPABASE_URL: 'https://project.supabase.co',
-  PUBLIC_SUPABASE_ANON_KEY: 'test-anon-key',
+  DATABASE_URL:
+    'postgresql://waitlist_writer:pw@ep-test-pooler.eu-west-2.aws.neon.tech/wyllex?sslmode=require',
 };
+const joined = () => vi.fn().mockResolvedValue('joined' as const);
 function request(data: unknown, extra: RequestInit = {}) {
   return new Request('https://wyllex.com/api/waitlist', {
     method: 'POST',
@@ -13,7 +14,10 @@ function request(data: unknown, extra: RequestInit = {}) {
     ...extra,
   });
 }
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 describe('waitlist validation', () => {
   it('normalizes addresses and limits campaign metadata', () => {
     expect(
@@ -57,62 +61,77 @@ describe('waitlist function', () => {
     expect(response.status).toBe(503);
     expect(((await response.json()) as { status: string }).status).toBe('error');
   });
-  it('only inserts with the anonymous key and minimal returning data', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 201 }));
-    vi.stubGlobal('fetch', fetchMock);
-    const response = await handleWaitlist(request({ email: 'YOU@EXAMPLE.COM' }), env, vi.fn());
+  it('inserts the validated, normalized signup and nothing else', async () => {
+    const insert = joined();
+    const response = await handleWaitlist(
+      request({ email: 'YOU@EXAMPLE.COM', university: ' York ', admin: true }),
+      env,
+      vi.fn(),
+      insert,
+    );
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ status: 'joined' });
-    const [url, options] = fetchMock.mock.calls[0];
-    expect(url).toBe('https://project.supabase.co/rest/v1/waitlist');
-    expect(options.headers.Prefer).toBe('return=minimal');
-    expect(options.headers.apikey).toBe('test-anon-key');
-    expect(options.headers.Authorization).toBe('Bearer test-anon-key');
-    expect(JSON.parse(options.body).email).toBe('you@example.com');
+    expect(insert).toHaveBeenCalledWith(env.DATABASE_URL, {
+      email: 'you@example.com',
+      university: 'York',
+      referrer: null,
+      utm_source: null,
+      utm_medium: null,
+      utm_campaign: null,
+    });
   });
-  it('sends a publishable key only as apikey, never as a bearer JWT', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 201 }));
-    vi.stubGlobal('fetch', fetchMock);
+  it('refuses a connection string without TLS', async () => {
+    const insert = joined();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     const response = await handleWaitlist(
       request({ email: 'you@example.com' }),
-      { ...env, PUBLIC_SUPABASE_ANON_KEY: 'sb_publishable_test' },
+      { DATABASE_URL: 'postgresql://u:p@db.example/wyllex' },
       vi.fn(),
+      insert,
     );
-    expect(response.status).toBe(201);
-    expect(await response.json()).toEqual({ status: 'joined' });
-    const [, options] = fetchMock.mock.calls[0];
-    expect(options.headers.apikey).toBe('sb_publishable_test');
-    expect(options.headers).not.toHaveProperty('Authorization');
-    expect(options.headers.Prefer).toBe('return=minimal');
+    expect(response.status).toBe(502);
+    expect(insert).not.toHaveBeenCalled();
   });
   it('handles duplicate emails and does not send another confirmation', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(new Response(JSON.stringify({ code: '23505' }), { status: 409 })),
-    );
     const background = vi.fn();
     const response = await handleWaitlist(
       request({ email: 'you@example.com' }),
       { ...env, RESEND_API_KEY: 'test-resend' },
       background,
+      vi.fn().mockResolvedValue('duplicate'),
     );
     expect(await response.json()).toEqual({ status: 'duplicate' });
     expect(background).not.toHaveBeenCalled();
   });
   it('does not expose a database error', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(new Response('secret database details', { status: 500 })),
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const response = await handleWaitlist(
+      request({ email: 'you@example.com' }),
+      env,
+      vi.fn(),
+      vi.fn().mockRejectedValue(new Error('secret database details')),
     );
-    const response = await handleWaitlist(request({ email: 'you@example.com' }), env, vi.fn());
     expect(response.status).toBe(502);
     expect(await response.text()).not.toContain('secret');
   });
+  it('maps a Neon unique violation to duplicate and sends parameters, not SQL text', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ code: '23505', message: 'duplicate key value' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const data = validateWaitlist({ email: "o'brien@example.com" })!;
+    expect(await insertSignup(env.DATABASE_URL!, data)).toBe('duplicate');
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(new URL(String(url)).protocol).toBe('https:');
+    const body = JSON.parse(options.body);
+    expect(body.query).not.toContain('brien');
+    expect(body.params[0]).toBe("o'brien@example.com");
+  });
   it('isolates email delivery failure from a successful signup', async () => {
-    const mock = vi
-      .fn()
-      .mockResolvedValueOnce(new Response(null, { status: 201 }))
-      .mockResolvedValueOnce(new Response('rejected', { status: 403 }));
+    const mock = vi.fn().mockResolvedValue(new Response('rejected', { status: 403 }));
     vi.stubGlobal('fetch', mock);
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const jobs: Promise<unknown>[] = [];
@@ -120,10 +139,11 @@ describe('waitlist function', () => {
       request({ email: 'you@example.com' }),
       { ...env, RESEND_API_KEY: 'test-resend' },
       (promise) => jobs.push(promise),
+      joined(),
     );
     expect(response.status).toBe(201);
     await Promise.all(jobs);
-    expect(mock).toHaveBeenCalledTimes(2);
+    expect(mock).toHaveBeenCalledTimes(1);
   });
   it('rejects cross-origin requests, wrong methods and content types', async () => {
     expect(
@@ -152,15 +172,20 @@ describe('waitlist function', () => {
     ).toBe(415);
   });
   it('bounds request payloads and ignores honeypot submissions', async () => {
-    const fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
-    expect((await handleWaitlist(request({ email: 'x'.repeat(5000) }), env, vi.fn())).status).toBe(
-      400,
-    );
+    const insert = joined();
     expect(
-      (await handleWaitlist(request({ email: 'bot@example.com', website: 'spam' }), env, vi.fn()))
-        .status,
+      (await handleWaitlist(request({ email: 'x'.repeat(5000) }), env, vi.fn(), insert)).status,
+    ).toBe(400);
+    expect(
+      (
+        await handleWaitlist(
+          request({ email: 'bot@example.com', website: 'spam' }),
+          env,
+          vi.fn(),
+          insert,
+        )
+      ).status,
     ).toBe(200);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
   });
 });
