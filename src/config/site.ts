@@ -19,10 +19,6 @@ export const site = {
     key: import.meta.env?.PUBLIC_POSTHOG_KEY || '',
     host: import.meta.env?.PUBLIC_POSTHOG_HOST || 'https://eu.i.posthog.com',
   },
-  supabase: {
-    url: import.meta.env?.PUBLIC_SUPABASE_URL || '',
-    anonKey: import.meta.env?.PUBLIC_SUPABASE_ANON_KEY || '',
-  },
   legal: {
     /** The operator named on every legal page. Confirm the legal entity and address before launch. */
     operator: 'Wyllex',

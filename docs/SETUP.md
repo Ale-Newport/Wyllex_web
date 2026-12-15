@@ -6,8 +6,7 @@
 
 | Variable                   | Required     | Where                              | Purpose                                                        |
 | -------------------------- | ------------ | ---------------------------------- | -------------------------------------------------------------- |
-| `PUBLIC_SUPABASE_URL`      | For signup   | Pages runtime / `.dev.vars`        | Supabase project URL                                           |
-| `PUBLIC_SUPABASE_ANON_KEY` | For signup   | Pages runtime / `.dev.vars`        | Public **publishable** key (`sb_publishable_…`); legacy anon JWT also supported; RLS applies |
+| `DATABASE_URL`             | For signup   | Pages runtime **secret** / `.dev.vars` | Neon connection string for the insert-only `waitlist_writer` role (pooled host, `sslmode=require`) |
 | `PUBLIC_POSTHOG_KEY`       | No           | Build / `.env`                     | PostHog project token; empty disables analytics and consent UI |
 | `PUBLIC_POSTHOG_HOST`      | With PostHog | Build / `.env`                     | Ingestion host; default `https://eu.i.posthog.com`             |
 | `PUBLIC_APP_STORE_URL`     | At launch    | Build / `.env`                     | App Store listing (`https://apps.apple.com/…`); shows Apple's badge instead of “Coming soon” |
@@ -15,30 +14,41 @@
 | `RESEND_API_KEY`           | No           | Pages runtime secret / `.dev.vars` | Optional signup confirmation email                             |
 | `RESEND_FROM_EMAIL`        | With Resend  | Pages runtime / `.dev.vars`        | Verified sender; defaults to brand contact in site config      |
 
-The Supabase variables keep the requested `PUBLIC_` names but signup uses them from the Function. `PUBLIC_SUPABASE_ANON_KEY` accepts the recommended publishable key or a legacy anon JWT; both use the low-privilege anon role and RLS. Publishable keys are sent only in the `apikey` header, not as bearer JWTs. **Never use a service-role or `sb_secret_` key**, put Resend credentials in a public-prefixed variable, or commit environment files.
+`DATABASE_URL` is server-only: the Pages Function reads it, the browser never sees it, and it has no `PUBLIC_` prefix. It must use the `waitlist_writer` role, **never** `neondb_owner`. Do not put Resend credentials in a public-prefixed variable or commit environment files.
 
-Missing Supabase settings yield HTTP 503 and a friendly retry/contact message. Missing PostHog means zero analytics requests. Missing Resend means signups still work, without a confirmation email.
+Missing `DATABASE_URL` yields HTTP 503 and a friendly retry/contact message. Missing PostHog means zero analytics requests. Missing Resend means signups still work, without a confirmation email.
 
-## Supabase
+## Database (Neon)
 
-1. Create a Supabase project, preferably in the region selected for your data policy.
-2. Apply `supabase/migrations/202609290001_waitlist.sql` in the SQL editor. Alternatively, link the project with the Supabase CLI and run `supabase db push`.
-3. In Supabase **Settings → API Keys → Publishable and secret API keys**, copy the public **Publishable key**. Set it as `PUBLIC_SUPABASE_ANON_KEY` and the project URL as `PUBLIC_SUPABASE_URL` in the Pages production runtime environment. Do not use `service_role` or `sb_secret_` keys. Redeploy after changing bindings.
-4. Verify the migration's RLS policies and privileges before launch.
-5. Submit an address you control on a staging deployment. Verify one row, then submit its uppercase variant and verify the duplicate response and unchanged row count.
-6. Using the anon key, verify SELECT, UPDATE and DELETE are denied. Never grant public SELECT to make an insert response work.
+The waitlist lives in Neon (Free plan): project **`wyllex-web`** (`restless-rice-59401662`), region **AWS London (`aws-eu-west-2`)**, branch `production`, database `wyllex`, PostgreSQL 18. It moved from the Supabase project `wyllex-web` (paused, organization *Alejandro*) in December 2026. The iOS app's Supabase project `wyllex` (organization *Wyllex*, Pro) is separate and is not used by this website.
+
+Tooling: `npx neon@latest auth` signs the CLI in through the browser; `npx neon@latest plugins --agent claude-code` adds Neon's official MCP server and skills to Claude Code.
+
+1. Owner connection (admin only, never deployed):
+   `OWNER_URL=$(npx neon@latest connection-string production --project-id restless-rice-59401662 --database-name wyllex --role-name neondb_owner)`
+2. Schema: `psql "$OWNER_URL" -v ON_ERROR_STOP=1 -f db/migrations/0001_waitlist.sql` (idempotent).
+3. Website credential: `OWNER_URL=… scripts/neon/create-writer.sh wyllex` enables login for `waitlist_writer` with a new random password and writes its pooled connection string to the Pages production secret `DATABASE_URL`, without printing it. Run it again to rotate the password, then redeploy.
+4. Verify on a deployment: submit an address you control, then its uppercase variant (expect `duplicate`), and check the row count with the owner connection.
+
+### Cost and idle behaviour
+
+Free plan: 100 CU-hours per project per month, 1 GB storage per project, 5 GB egress per month; Neon does not pause Free projects for inactivity. The compute is capped at 0.25 CU and scales to zero after 5 minutes idle; the next signup wakes it automatically (a cold start adds well under a second or two). The Function uses the HTTP driver (`@neondatabase/serverless`), so there are no pooled or persistent connections, no keep-alive pings and no cron jobs. If a quota is ever exhausted, Neon suspends the compute until the next month (signups return the 502 retry message); nothing is billed. Free has no spending alerts; check usage at console.neon.tech → project → **Monitoring**.
 
 ### Schema and security
 
 `waitlist` contains `id` (UUID), normalized unique `email`, optional `university`, server-generated `created_at`, referring hostname, and three UTM labels. Email normalization and a database uniqueness constraint prevent case-variant duplicates. Field-length checks also apply in SQL. The browser and Function both validate email.
 
-RLS is enabled. Anonymous users can INSERT only the six visitor-controlled columns; they cannot supply IDs or timestamps. There are no anonymous SELECT, UPDATE or DELETE grants/policies. The API uses `Prefer: return=minimal` so it never needs to read subscribers. There is no security-definer function and no privileged credential.
+`waitlist_writer` has `USAGE` on `public` and column-level `INSERT` on the six visitor-controlled columns only. It cannot supply IDs or timestamps, read, update or delete subscribers, or create objects; it is not a member of `neon_superuser`. RLS is enabled with an insert-only policy as a second barrier. Neon rejects non-TLS connections, and the Function refuses a connection string without `sslmode=require`. Queries are parameterised; the role has a 5 s statement timeout and a connection limit of 20.
 
-The Function checks same-origin requests, JSON content, a bounded 4 KB body, input lengths, and a hidden honeypot. It distinguishes unique-constraint conflicts from other failures and does not reveal database error details. An explicit duplicate response necessarily discloses whether a submitted address is already registered; no list or subscriber details are readable.
+The Function checks same-origin requests, JSON content, a bounded 4 KB body, input lengths, and a hidden honeypot. It maps unique violations (`23505`) to `duplicate` and does not reveal database error details. An explicit duplicate response necessarily discloses whether a submitted address is already registered; no list or subscriber details are readable.
 
-This remains an intentionally public signup endpoint. RLS is not bot protection, and the anonymous Supabase insert endpoint can be called directly by anyone who knows the project credentials. Configure sensible Cloudflare rate limiting for `/api/waitlist` and monitor Supabase usage. For sustained abuse, add server-verified Turnstile and move insertion behind a private database function/role; that is a separate infrastructure change. Do not solve abuse by exposing a privileged key.
+This remains an intentionally public signup endpoint. Configure sensible Cloudflare rate limiting for `/api/waitlist`. For sustained abuse, add server-verified Turnstile. Unlike the Supabase setup, there is no public database API: the only way to write is through the Function.
 
-Administrative access, exports, correction and deletion happen through the Supabase dashboard. Deletion requests should be verified against the signup address. Backups follow the provider retention policy.
+Administrative access, exports, correction and deletion use the owner connection (`psql`) or the Neon console SQL editor. Deletion requests should be verified against the signup address. Free includes 6 hours of instant restore history and one manual snapshot; take a `pg_dump` before risky changes.
+
+### Rollback
+
+The Supabase project `wyllex-web` is paused but kept, with its backup downloaded to `../wyllex_web_backups/supabase/`. To roll back, redeploy the commit before the Neon migration and resume that project in Supabase (needs a free active-project slot), restoring `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY` as Pages variables. Copy any signups taken on Neon meanwhile with `psql "$OWNER_URL" -c "\copy public.waitlist to 'waitlist.csv' csv header"`. Do not delete the Supabase project until the Neon setup has run in production for a few weeks and you hold a verified Neon dump.
 
 ## Cloudflare Pages deployment
 
@@ -53,7 +63,7 @@ Connect this Git repository to a **Pages** project named `wyllex`, or create it 
 | Node version        | `22` (via `.node-version`)    |
 | Functions directory | `functions` (auto-discovered) |
 
-`wrangler.toml` supplies the Pages name, output directory and compatibility date. Add runtime values and secrets in the Pages project's settings for **Production** and separately for **Preview**. Add public PostHog/App Store variables to the build environment, then rebuild. Preview deployments should use a separate Supabase project or leave signup disabled.
+`wrangler.toml` supplies the Pages name, output directory and compatibility date. Add runtime values and secrets in the Pages project's settings for **Production** and separately for **Preview**. Add public PostHog/App Store variables to the build environment, then rebuild. Preview deployments leave signup disabled (no `DATABASE_URL`); to test, use a Neon branch and `.dev.vars` locally.
 
 For CLI deployment, authenticate with Wrangler, then run `npm run deploy`. Wrangler uploads `dist` and compiles `functions/` from this repository. Do **not** drag and drop only the static `dist` folder into an upload that omits Pages Functions. The shipped `_routes.json` routes only `/api/*` through Functions; the marketing pages stay static.
 
@@ -128,7 +138,7 @@ These are operational and legal confirmations, not unfinished interface work:
 - Activate and monitor **support@wyllex.com** and **hello@wyllex.com**. The Privacy Policy promises a reply to rights requests within one month and explains email deletion requests.
 - Have counsel review the Privacy Policy, Terms of Service, Subscription Terms, Privacy Choices and Delete your account pages (all effective 10 December 2026) for the launch markets. No legal-compliance certification is claimed.
 - App Limits is in the iOS app (branch `claude/wyllex-web-ios-redesign-a79beb`), but it can reach the App Store only once Apple grants the Family Controls (Distribution) entitlement. The site, Privacy Policy, Terms and Support pages describe it (Screen Time, on-device data, opaque tokens). If the first release goes out without it, remove the App Limits section from `src/pages/index.astro`, the header link and those passages.
-- Confirm the app settings the policy relies on: Sentry with PII, screenshots and request data off; PostHog off by default with no session replay; RevenueCat device-identifier collection off; OpenAI and Gemini paid-API terms; Supabase in eu-west-1.
+- Confirm the app settings the policy relies on: Sentry with PII, screenshots and request data off; PostHog off by default with no session replay; RevenueCat device-identifier collection off; OpenAI and Gemini paid-API terms; Supabase in eu-west-1 (app); Neon in London (website waitlist).
 - Keep the waitlist retention promise: details deleted up to 12 months after public launch.
 
 ## Deployment checklist
@@ -136,7 +146,7 @@ These are operational and legal confirmations, not unfinished interface work:
 - [ ] `npm install`, `npm run lint`, `npm test`, `npm run build`, `npm run test:e2e` pass.
 - [ ] Review desktop/mobile, the full story, reduced motion and every page.
 - [ ] On launch day, set `PUBLIC_APP_STORE_URL` and `PUBLIC_APP_STORE_ID`, rebuild, and check the badge and Smart App Banner on an iPhone.
-- [ ] Apply Supabase migration; configure runtime URL and anon key; verify one real signup and duplicate in staging.
+- [x] Apply the Neon migration; set `DATABASE_URL` via `scripts/neon/create-writer.sh`; verify one real signup and duplicate.
 - [ ] Verify anonymous records cannot be listed, modified or deleted.
 - [ ] Configure rate limiting and monitor signup errors.
 - [ ] Verify sender DNS and confirmation delivery if using Resend.
@@ -150,4 +160,4 @@ Provider credentials, account provisioning, DNS changes and real email delivery 
 
 ## Source references
 
-Deployment follows [Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/get-started/) and [Wrangler Pages configuration](https://developers.cloudflare.com/pages/functions/wrangler-configuration/). Database access follows [Supabase row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security). Consent handling is informed by the [ICO's visitor privacy approach](https://ico.org.uk/global/privacy-notice/visitors-to-our-website/). These references do not replace a review of Wyllex's actual operations.
+Deployment follows [Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/get-started/) and [Wrangler Pages configuration](https://developers.cloudflare.com/pages/functions/wrangler-configuration/). Database access follows [Neon's serverless driver](https://neon.com/docs/serverless/serverless-driver) and [Neon roles](https://neon.com/docs/manage/roles). Consent handling is informed by the [ICO's visitor privacy approach](https://ico.org.uk/global/privacy-notice/visitors-to-our-website/). These references do not replace a review of Wyllex's actual operations.

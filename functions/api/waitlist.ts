@@ -1,12 +1,41 @@
+import { neon } from '@neondatabase/serverless';
 import { site } from '../../src/config/site';
-import { validateWaitlist } from '../../src/lib/waitlist';
+import { validateWaitlist, type WaitlistInput } from '../../src/lib/waitlist';
 
 export interface Env {
-  PUBLIC_SUPABASE_URL?: string;
-  PUBLIC_SUPABASE_ANON_KEY?: string;
+  /** Server-only Neon connection string for the insert-only `waitlist_writer` role. */
+  DATABASE_URL?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
 }
+/** Inserts one signup. Resolves 'duplicate' on a unique violation; throws on anything else. */
+export type InsertSignup = (
+  databaseUrl: string,
+  data: WaitlistInput,
+) => Promise<'joined' | 'duplicate'>;
+
+/** One stateless HTTPS query per signup: no pooled or idle connection keeps Neon awake. */
+export const insertSignup: InsertSignup = async (databaseUrl, data) => {
+  const sql = neon(databaseUrl, { fetchOptions: { signal: AbortSignal.timeout(10000) } });
+  try {
+    await sql.query(
+      `insert into public.waitlist (email, university, referrer, utm_source, utm_medium, utm_campaign)
+       values ($1, $2, $3, $4, $5, $6)`,
+      [
+        data.email,
+        data.university,
+        data.referrer,
+        data.utm_source,
+        data.utm_medium,
+        data.utm_campaign,
+      ],
+    );
+    return 'joined';
+  } catch (error) {
+    if ((error as { code?: string }).code === '23505') return 'duplicate';
+    throw error;
+  }
+};
 const headers = {
   'Content-Type': 'application/json; charset=utf-8',
   'Cache-Control': 'no-store',
@@ -43,6 +72,7 @@ export async function handleWaitlist(
   request: Request,
   env: Env,
   waitUntil: (promise: Promise<unknown>) => void,
+  insert: InsertSignup = insertSignup,
 ): Promise<Response> {
   if (request.method !== 'POST')
     return new Response(
@@ -70,9 +100,8 @@ export async function handleWaitlist(
       },
       400,
     );
-  const url = env.PUBLIC_SUPABASE_URL;
-  const key = env.PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key)
+  const databaseUrl = env.DATABASE_URL;
+  if (!databaseUrl)
     return json(
       {
         status: 'error',
@@ -82,33 +111,10 @@ export async function handleWaitlist(
       503,
     );
   try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(parsed.hostname))
+    if (!databaseUrl.startsWith('postgres') || !/sslmode=(require|verify-full)/.test(databaseUrl))
       throw new Error('Invalid database URL');
-    const response = await fetch(`${url.replace(/\/$/, '')}/rest/v1/waitlist`, {
-      method: 'POST',
-      headers: {
-        apikey: key,
-        // Publishable keys are not JWTs; only legacy anon keys use Bearer auth.
-        ...(key.startsWith('sb_publishable_') ? {} : { Authorization: `Bearer ${key}` }),
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-      },
-      body: JSON.stringify(data),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (response.status === 409) {
-      const error = (await response.json()) as { code?: string };
-      if (error.code === '23505') return json({ status: 'duplicate' });
-    }
-    if (!response.ok)
-      return json(
-        {
-          status: 'error',
-          message: 'We couldn’t save your place right now. Please try again in a moment.',
-        },
-        502,
-      );
+    const result = await insert(databaseUrl, data);
+    if (result === 'duplicate') return json({ status: 'duplicate' });
     if (env.RESEND_API_KEY)
       waitUntil(
         sendConfirmation(data.email, env).catch(() => {
@@ -117,10 +123,11 @@ export async function handleWaitlist(
       );
     return json({ status: 'joined' }, 201);
   } catch {
+    console.error('Waitlist insert failed.');
     return json(
       {
         status: 'error',
-        message: 'We couldn’t reach the waitlist right now. Please try again in a moment.',
+        message: 'We couldn’t save your place right now. Please try again in a moment.',
       },
       502,
     );

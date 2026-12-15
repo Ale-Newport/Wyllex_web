@@ -36,13 +36,13 @@ npm run dev
 
 Open **[localhost:4321](http://localhost:4321)**. Scroll through the story and try the demos. Stop the server with `Ctrl+C`.
 
-Astro's development server renders the website but does not execute Cloudflare Pages Functions. The signup flow needs the Cloudflare emulator and configured Supabase values; an unconfigured signup shows a recoverable error instead of a false success.
+Astro's development server renders the website but does not execute Cloudflare Pages Functions. The signup flow needs the Cloudflare emulator and a configured `DATABASE_URL`; an unconfigured signup shows a recoverable error instead of a false success.
 
 ### Preview the full waitlist flow
 
 ```bash
 cp .env.example .dev.vars
-# Set the Supabase values in .dev.vars using docs/SETUP.md.
+# Set DATABASE_URL in .dev.vars to a Neon branch, never production (docs/SETUP.md).
 npm run build
 npm run pages:dev
 ```
@@ -56,7 +56,7 @@ flowchart LR
     Astro[Astro pages] --> React[Interactive React islands]
     Visitor[Visitor] --> Astro
     Visitor --> Function[Pages waitlist Function]
-    Function --> Database[Supabase waitlist]
+    Function --> Database[Neon Postgres waitlist]
     Function -. optional .-> Email[Resend confirmation]
 ```
 
@@ -72,7 +72,7 @@ Static pages carry the content and metadata; React islands provide the story and
 | `src/styles/global.css` | Tokens, typography, components and responsive layouts |
 | `public/media/` | Lesson clips, posters, captions and app screens ([media guide](docs/media.md)) |
 | `functions/api/waitlist.ts` | Signup endpoint |
-| `supabase/migrations/` | Waitlist schema and access policies |
+| `db/migrations/` + `scripts/neon/` | Neon waitlist schema, insert-only role and credential script |
 | `public/` | Brand exports, social artwork and hosting headers |
 
 ## Commands
